@@ -1,0 +1,119 @@
+# =========================
+# .NET / ASP.NET Core
+# =========================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+.vs/
+*.rsuser
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# NuGet
+*.nupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+nuget.config
+
+# Build results
+[Dd]ebugPublic/
+[Rr]eleases/
+build/
+bld/
+msbuild.log
+msbuild.err
+msbuild.wrn
+
+# Visual Studio
+.vs/
+*.csproj.user
+*.dbmdl
+*.jfm
+launchSettings.json
+
+# Rider / JetBrains
+.idea/
+*.sln.iml
+
+# User-specific secrets
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+# EF Core migrations snapshots are tracked, but local db files are not
+*.db
+*.db-shm
+*.db-wal
+*.mdf
+*.ldf
+
+# =========================
+# Node / React / TypeScript
+# =========================
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+.eslintcache
+.cache/
+coverage/
+
+# Vite
+.vite/
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# =========================
+# Docker
+# =========================
+docker-compose.override.yml
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# =========================
+# IDE / Editors
+# =========================
+*.swp
+*.swo
+*~
+.vscode/settings.json
+.vscode/launch.json
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# =========================
+# Misc
+# =========================
+*.tmp
+*.bak
+*.orig
