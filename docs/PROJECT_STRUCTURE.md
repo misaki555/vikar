@@ -1,8 +1,28 @@
 # VikarMatch – Project Structure Guide
-1. install Node.js
-2. Run "npm install" in the frontend/
 
-2. create file .env with text:
+## Getting Started
+
+### 1. Install these tools (once)
+
+| Tool | Download | Purpose |
+|------|----------|---------|
+| Git | https://git-scm.com | Version control |
+| .NET 8 SDK | https://dotnet.microsoft.com/download/dotnet/8.0 | Run the backend |
+| Node.js 20+ | https://nodejs.org | Run the frontend (`npm` is included) |
+| Docker Desktop | https://www.docker.com/products/docker-desktop | Run PostgreSQL and Redis |
+
+### 2. Clone the repo
+
+```bash
+git clone https://github.com/misaki555/vikar.git
+cd vikar
+```
+
+### 3. Create a `.env` file in the root folder
+
+Create a file called `.env` with this content (copy as-is for local dev):
+
+```
 POSTGRES_USER=vikar
 POSTGRES_PASSWORD=vikar_dev
 POSTGRES_DB=vikar
@@ -10,6 +30,45 @@ ASPNETCORE_ENVIRONMENT=Development
 JWT_SECRET=DevOnly_SuperSecret_Key_That_Is_At_Least_32_Characters!
 JWT_ISSUER=VikarMatch
 JWT_AUDIENCE=VikarMatch
+```
+
+### 4. Start the database and Redis
+
+Open a terminal in the project root and run:
+
+```bash
+docker compose up -d db redis
+```
+
+Docker Desktop must be running for this to work.
+
+### 5. Run the backend
+
+Open a new terminal:
+
+```bash
+cd backend/Vikar.Api
+dotnet run
+```
+
+Backend is now running at `http://localhost:5002`
+
+### 6. Run the frontend
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend is now running at `http://localhost:5173`
+
+### 7. Open the app
+
+Go to `http://localhost:5173` in your browser.
+You should see **Hello World!** with **Backend: connected**.
 
 
 
