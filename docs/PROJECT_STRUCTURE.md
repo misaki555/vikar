@@ -72,6 +72,63 @@ You should see **Hello World!** with **Backend: connected**.
 
 
 
+## _________________________________________________________________
+## Running and pull on SERVER
+
+### First time setup on server(DONE)
+
+```bash
+# 1. SSH into the server
+ssh user@130.225.170.64
+
+# 2. Go into the project folder
+cd vikar
+
+# 3. Create .env with production values (only once)
+cp .env.example .env
+nano .env   # fill in POSTGRES_PASSWORD and JWT_SECRET, then Ctrl+X → Y → Enter
+
+# 4. Build and start all services
+docker-compose up -d --build
+```
+
+### Updating the server after new commits
+
+```bash
+# 1. SSH into the server
+ssh user@130.225.170.64
+
+# 2. Go into the project folder
+cd vikar
+
+# 3. Pull latest code from GitHub
+git pull
+
+# 4. Rebuild and restart all services
+docker-compose up -d --build
+```
+
+### Useful server commands
+
+```bash
+# See if all services are running
+docker-compose ps
+
+# See live logs (Ctrl+C to stop)
+docker-compose logs -f
+
+# See logs for one service only
+docker-compose logs backend
+docker-compose logs nginx
+
+# Restart a single service (e.g. after config change)
+docker-compose restart nginx
+
+# Stop everything
+docker-compose down
+```
+
+
 ## Directory Overview
 
 ```
