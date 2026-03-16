@@ -113,4 +113,34 @@ public async Task<ActionResult> Register(RegisterDto dto)
     return Ok(new { inviteToken, message = "User created. Send this token to the user." });
 }
 
+// POST /auth/set-password
+[HttpPost("set-password")]
+public async Task<ActionResult> SetPassword(SetPasswordDto dto)
+{
+    // 1. Find user by invite token
+    var user = _userManager.Users
+        .FirstOrDefault(u => u.InviteToken == dto.Token);
+
+    if (user == null)
+        return BadRequest("Invalid token");
+
+    // 2. Check token not expired
+    if (user.InviteTokenExpiry < DateTime.UtcNow)
+        return BadRequest("Token has expired");
+
+    // 3. Set password
+    var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+    var result = await _userManager.ResetPasswordAsync(user, token, dto.Password);
+
+    if (!result.Succeeded)
+        return BadRequest(result.Errors);
+
+    // 4. Clear invite token so it can't be used again
+    user.InviteToken = null;
+    user.InviteTokenExpiry = null;
+    await _userManager.UpdateAsync(user);
+
+    return Ok("Password set successfully. You can now log in.");
+}
+
 }
