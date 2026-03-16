@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Vikar.Api.Data;
 using Vikar.Api.Hubs;
+using Vikar.Api.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +16,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         o => o.UseNetTopologySuite()));
 
 // ---------- Identity ----------
-builder.Services.AddIdentity<IdentityUser, IdentityRole>()
+builder.Services.AddIdentity<User, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
@@ -94,6 +95,28 @@ builder.Services.AddHealthChecks()
     .AddRedis(builder.Configuration.GetConnectionString("Redis")!);
 
 var app = builder.Build();
+
+// ---------- Seed Roles + Admin ----------
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+
+    // Seed roles
+    foreach (var role in Enum.GetValues<UserRole>())
+    {
+        if (!await roleManager.RoleExistsAsync(role.ToString()))
+            await roleManager.CreateAsync(new IdentityRole(role.ToString()));
+    }
+
+    // Seed admin user
+    if (await userManager.FindByEmailAsync("admin@vikar.dk") == null)
+    {
+        var admin = new User { UserName = "admin@vikar.dk", Email = "admin@vikar.dk", IsActive = true };
+        await userManager.CreateAsync(admin, "Admin123!");
+        await userManager.AddToRoleAsync(admin, UserRole.Admin.ToString());
+    }
+}
 
 // ---------- Middleware Pipeline ----------
 app.UseSwagger();
