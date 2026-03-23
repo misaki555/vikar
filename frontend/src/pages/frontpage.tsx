@@ -1,20 +1,48 @@
-import React from "react";
+import React, { useState } from "react";
+import Button from "../components/Button";
+import Input from "../components/Input";
+import Card from "../components/Card";
+import { colors, fonts, fontSizes, spacing } from "../styles/theme";
 
 export default function FrontPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    // TODO: call C# API
+    alert("Login! (connect to backend)");
+  };
+
   return (
     <div style={page}>
-      <div style={hero}>
+      <Card>
         <h1 style={title}>Velkommen til En Hjælpende Hånd</h1>
-
         <p style={subtitle}>
           Platformen hvor virksomheder og vikarer mødes hurtigt og nemt.
         </p>
-
-        <div style={buttons}>
-          <button style={login}>Log ind</button>
-          <button style={register}>Opret bruger</button>
-        </div>
-      </div>
+        <form onSubmit={handleLogin} style={form}>
+          <Input
+            id="email"
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+          />
+          <Input
+            id="password"
+            type="password"
+            placeholder="Adgangskode"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+          />
+          <Button variant="primary" fullWidth type="submit" style={{ marginTop: "4px" }}>
+            Log ind
+          </Button>
+        </form>
+      </Card>
     </div>
   );
 }
@@ -22,52 +50,28 @@ export default function FrontPage() {
 const page: React.CSSProperties = {
   width: "100vw",
   height: "100vh",
-  backgroundColor: "#ffffff",
+  backgroundColor: colors.pageBg,
   display: "flex",
   justifyContent: "center",
-  alignItems: "center"
-};
-
-const hero: React.CSSProperties = {
-  backgroundColor: "#e8f3ff",
-  padding: "60px",
-  borderRadius: "14px",
-  textAlign: "center",
-  boxShadow: "0 6px 20px rgba(0,0,0,0.08)"
+  alignItems: "center",
+  fontFamily: fonts.base,
 };
 
 const title: React.CSSProperties = {
-  fontSize: "42px",
-  color: "#1e3a5f",
-  marginBottom: "10px"
+  fontSize: fontSizes.title,
+  color: colors.textDark,
+  marginBottom: "10px",
 };
 
 const subtitle: React.CSSProperties = {
-  fontSize: "18px",
-  color: "#4a6b8a",
-  marginBottom: "30px"
+  fontSize: fontSizes.subtitle,
+  color: colors.textMid,
+  marginBottom: "30px",
 };
 
-const buttons: React.CSSProperties = {
+const form: React.CSSProperties = {
   display: "flex",
-  justifyContent: "center",
-  gap: "12px"
-};
-
-const login: React.CSSProperties = {
-  padding: "12px 22px",
-  backgroundColor: "#3b82f6",
-  color: "white",
-  border: "none",
-  borderRadius: "6px",
-  cursor: "pointer"
-};
-
-const register: React.CSSProperties = {
-  padding: "12px 22px",
-  backgroundColor: "#dbeafe",
-  color: "#1e3a5f",
-  border: "none",
-  borderRadius: "6px",
-  cursor: "pointer"
+  flexDirection: "column",
+  alignItems: "center",
+  gap: spacing.gap,
 };
