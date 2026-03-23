@@ -8,7 +8,7 @@ interface CardProps {
 
 export default function Card({ children, style }: CardProps) {
   const cardStyle: React.CSSProperties = {
-    backgroundColor: colors.cardBg,
+    backgroundColor: colors.white,
     padding: spacing.cardPadding,
     borderRadius: radii.card,
     textAlign: "center",
