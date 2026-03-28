@@ -13,7 +13,7 @@ public class Staff
     public int ContractHours {get; set; }
     public int? HouseId { get; set; }
 
-    public ApplicationUser User { get; set; } = null!;
+    public User User { get; set; } = null!;
     public House? House { get; set; }
 
     public ICollection<Availability> Availabilities { get; set; } = new List<Availability>();

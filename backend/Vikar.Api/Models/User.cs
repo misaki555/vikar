@@ -8,4 +8,6 @@ public class User : IdentityUser
     public string? InviteToken { get; set; }
     public DateTime? InviteTokenExpiry { get; set; }
     public bool IsActive { get; set; } = true;
+
+    public Staff? Staff { get; set; }
 }
