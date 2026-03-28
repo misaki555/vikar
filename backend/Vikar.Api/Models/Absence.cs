@@ -11,5 +11,5 @@ public class Absence
     public string? Comment { get; set; }
 
     public Staff Staff { get; set; } = null!;
-    public Staff RecivedByStaff { get; set; } = null!;
+    public Staff ReceivedByStaff { get; set; } = null!;
 }
