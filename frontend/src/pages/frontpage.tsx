@@ -1,0 +1,77 @@
+import React, { useState } from "react";
+import Button from "../components/Button";
+import Input from "../components/Input";
+import Card from "../components/Card";
+import { colors, fonts, fontSizes, spacing } from "../styles/theme";
+
+export default function FrontPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    // TODO: call C# API
+    alert("Login! (connect to backend)");
+  };
+
+  return (
+    <div style={page}>
+      <Card style={{ backgroundColor: colors.cardBg }} >
+        <h1 style={title}>Velkommen til En Hjælpende Hånd</h1>
+        <p style={subtitle}>
+          Platformen hvor virksomheder og vikarer mødes hurtigt og nemt.
+        </p>
+        <form onSubmit={handleLogin} style={form}>
+          <Input
+            id="email"
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+          />
+          <Input
+            id="password"
+            type="password"
+            placeholder="Adgangskode"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+          />
+          <Button variant="primary" fullWidth type="submit" style={{ marginTop: "4px" }}>
+            Log ind
+          </Button>
+        </form>
+      </Card>
+    </div>
+  );
+}
+
+const page: React.CSSProperties = {
+  width: "100vw",
+  height: "100vh",
+  backgroundColor: colors.pageBg,
+  display: "flex",
+  justifyContent: "center",
+  alignItems: "center",
+  fontFamily: fonts.base,
+};
+
+const title: React.CSSProperties = {
+  fontSize: fontSizes.title,
+  color: colors.textDark,
+  marginBottom: "10px",
+};
+
+const subtitle: React.CSSProperties = {
+  fontSize: fontSizes.subtitle,
+  color: colors.textMid,
+  marginBottom: "30px",
+};
+
+const form: React.CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: spacing.gap,
+};

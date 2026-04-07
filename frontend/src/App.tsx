@@ -1,21 +1,15 @@
-import { useEffect, useState } from "react";
-import api from "./services/api";
+import { Routes, Route } from "react-router-dom";
+import FrontPage from "./pages/frontpage";
+import HomePage from "./pages/homepage";
 
 function App() {
-  const [backendStatus, setBackendStatus] = useState<string>("checking...");
-
-  useEffect(() => {
-    api.get("/health")
-      .then(() => setBackendStatus("connected"))
-      .catch(() => setBackendStatus("not reachable"));
-  }, []);
-
   return (
-    <>
-      <h1>Hello World!</h1>
-      <p>Backend: {backendStatus}</p>
-    </>
+    <Routes>
+      <Route path="/" element={<FrontPage />} />
+      <Route path="/home" element={<HomePage />} />
+    </Routes>
   );
+
 }
 
 export default App;
