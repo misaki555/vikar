@@ -25,7 +25,19 @@ export default function FrontPage() {
     const data = await response.json();
     localStorage.setItem("token", data.token);
     localStorage.setItem("role", data.role);
+    
+    // Redirect based on role
+    if (data.role === "Admin") {
+    window.location.href = "/admin";
+    } else if (data.role === "Supervisor") {
     window.location.href = "/home";
+    } else if (data.role === "Staff") {
+    window.location.href = "/home";
+    } else if (data.role === "Substitute") {
+    window.location.href = "/home";
+    } else {
+    window.location.href = "/home";
+    }
 
   } catch {
     alert("Kunne ikke forbinde til serveren");
