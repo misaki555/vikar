@@ -38,7 +38,7 @@ docker compose up -d
 ### 3. Run the backend
 
 ```bash
-cd backend
+cd backend/Vikar.Api
 dotnet restore
 dotnet ef database update
 dotnet run
