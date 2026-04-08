@@ -11,3 +11,12 @@ dotnet ef database drop
 4.   Verify db + redis are running:
 
     docker compose up -d db redis
+
+
+## Reboot Database:
+cd backend/Vikar.Api
+docker compose up -d db redis
+dotnet ef database drop
+dotnet ef database update
+
+
