@@ -17,7 +17,7 @@ namespace Vikar.Api.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.24")
+                .HasAnnotation("ProductVersion", "8.0.25")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
@@ -155,31 +155,303 @@ namespace Vikar.Api.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Vikar.Api.Models.Absence", b =>
+                {
+                    b.Property<int>("AbsenceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("absence_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("AbsenceId"));
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("text")
+                        .HasColumnName("comment");
+
+                    b.Property<DateOnly>("FirstAbsenceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("first_absence_date");
+
+                    b.Property<DateOnly?>("LastAbsenceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("last_absence_date");
+
+                    b.Property<int>("Reason")
+                        .HasColumnType("integer")
+                        .HasColumnName("reason");
+
+                    b.Property<int>("ReceivedBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("received_by");
+
+                    b.Property<int>("StaffId")
+                        .HasColumnType("integer")
+                        .HasColumnName("staff_id");
+
+                    b.HasKey("AbsenceId");
+
+                    b.HasIndex("ReceivedBy");
+
+                    b.HasIndex("StaffId");
+
+                    b.ToTable("absence", (string)null);
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.Assignment", b =>
+                {
+                    b.Property<int>("AssignmentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("assignment_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("AssignmentId"));
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("end_time");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_locked");
+
+                    b.Property<bool>("IsVisit")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_visit");
+
+                    b.Property<int>("ShiftId")
+                        .HasColumnType("integer")
+                        .HasColumnName("shift_id");
+
+                    b.Property<int>("StaffId")
+                        .HasColumnType("integer")
+                        .HasColumnName("staff_id");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("start_tiem");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.HasKey("AssignmentId");
+
+                    b.HasIndex("ShiftId");
+
+                    b.HasIndex("StaffId");
+
+                    b.ToTable("assignment", (string)null);
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.Availability", b =>
+                {
+                    b.Property<int>("AvailabilityId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("availability_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("AvailabilityId"));
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<int>("StaffId")
+                        .HasColumnType("integer")
+                        .HasColumnName("staff_id");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.HasKey("AvailabilityId");
+
+                    b.HasIndex("StaffId");
+
+                    b.ToTable("availability", (string)null);
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.House", b =>
+                {
+                    b.Property<int>("HouseId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("house_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("HouseId"));
+
+                    b.Property<string>("Area")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("area");
+
+                    b.Property<int>("Children")
+                        .HasColumnType("integer")
+                        .HasColumnName("children");
+
+                    b.Property<string>("HouseName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("house_name");
+
+                    b.Property<int>("Norm")
+                        .HasColumnType("integer")
+                        .HasColumnName("norm");
+
+                    b.HasKey("HouseId");
+
+                    b.ToTable("house", (string)null);
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.Notification", b =>
+                {
+                    b.Property<int>("NotificationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("notification_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("NotificationId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_read");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("RecipientId")
+                        .HasColumnType("integer")
+                        .HasColumnName("recipient_id");
+
+                    b.Property<int?>("ShiftId")
+                        .IsRequired()
+                        .HasColumnType("integer")
+                        .HasColumnName("message");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type");
+
+                    b.HasKey("NotificationId");
+
+                    b.HasIndex("RecipientId");
+
+                    b.HasIndex("ShiftId");
+
+                    b.ToTable("notification", (string)null);
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.Shift", b =>
+                {
+                    b.Property<int>("ShiftId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("shift_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShiftId"));
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<TimeOnly>("EndWork")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("end_work");
+
+                    b.Property<int>("HouseId")
+                        .HasColumnType("integer")
+                        .HasColumnName("house_id");
+
+                    b.Property<int?>("NormCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("norm_count");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<int>("ShiftOwnerId")
+                        .HasColumnType("integer")
+                        .HasColumnName("shift_owner_id");
+
+                    b.Property<int>("ShiftType")
+                        .HasColumnType("integer")
+                        .HasColumnName("shift_type");
+
+                    b.Property<TimeOnly>("StartWork")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("start_work");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Urgency")
+                        .HasColumnType("integer")
+                        .HasColumnName("urgency");
+
+                    b.Property<bool>("UrgencyOverride")
+                        .HasColumnType("boolean")
+                        .HasColumnName("urgency_override");
+
+                    b.Property<int?>("WorkersCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("workers_count");
+
+                    b.HasKey("ShiftId");
+
+                    b.HasIndex("HouseId");
+
+                    b.HasIndex("ShiftOwnerId");
+
+                    b.ToTable("shift", (string)null);
+                });
+
             modelBuilder.Entity("Vikar.Api.Models.Staff", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<int>("StaffId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("staff_id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("StaffId"));
+
+                    b.Property<int>("ContractHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("contract_hours");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("first_name");
+
+                    b.Property<int?>("HouseId")
+                        .HasColumnType("integer")
+                        .HasColumnName("house_id");
 
                     b.Property<string>("LastName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("last_name");
 
                     b.Property<string>("UserId")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("user_id");
 
-                    b.HasKey("Id");
+                    b.HasKey("StaffId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("HouseId");
 
-                    b.ToTable("Staff");
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("staff", (string)null);
                 });
 
             modelBuilder.Entity("Vikar.Api.Models.User", b =>
@@ -255,6 +527,42 @@ namespace Vikar.Api.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Vikar.Api.Models.WorkingHour", b =>
+                {
+                    b.Property<int>("HoursId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("hours_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("HoursId"));
+
+                    b.Property<TimeOnly>("EndWork")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("end_work");
+
+                    b.Property<int>("HouseId")
+                        .HasColumnType("integer")
+                        .HasColumnName("house_id");
+
+                    b.Property<bool>("IsOpen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_open");
+
+                    b.Property<TimeOnly>("StartWork")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("start_work");
+
+                    b.Property<int>("WeekDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("week_day");
+
+                    b.HasKey("HoursId");
+
+                    b.HasIndex("HouseId");
+
+                    b.ToTable("working_hours", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -306,15 +614,154 @@ namespace Vikar.Api.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Vikar.Api.Models.Staff", b =>
+            modelBuilder.Entity("Vikar.Api.Models.Absence", b =>
                 {
-                    b.HasOne("Vikar.Api.Models.User", "User")
+                    b.HasOne("Vikar.Api.Models.Staff", "ReceivedByStaff")
                         .WithMany()
-                        .HasForeignKey("UserId")
+                        .HasForeignKey("ReceivedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vikar.Api.Models.Staff", "Staff")
+                        .WithMany("Absences")
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ReceivedByStaff");
+
+                    b.Navigation("Staff");
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.Assignment", b =>
+                {
+                    b.HasOne("Vikar.Api.Models.Shift", "Shift")
+                        .WithMany("Assugnments")
+                        .HasForeignKey("ShiftId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Vikar.Api.Models.Staff", "Staff")
+                        .WithMany("Assignments")
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Shift");
+
+                    b.Navigation("Staff");
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.Availability", b =>
+                {
+                    b.HasOne("Vikar.Api.Models.Staff", "Staff")
+                        .WithMany("Availabilities")
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Staff");
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.Notification", b =>
+                {
+                    b.HasOne("Vikar.Api.Models.Staff", "Recipient")
+                        .WithMany("Notifications")
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Vikar.Api.Models.Shift", "Shift")
+                        .WithMany("Notifications")
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired();
+
+                    b.Navigation("Recipient");
+
+                    b.Navigation("Shift");
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.Shift", b =>
+                {
+                    b.HasOne("Vikar.Api.Models.House", "House")
+                        .WithMany("Shifts")
+                        .HasForeignKey("HouseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Vikar.Api.Models.Staff", "ShiftOwner")
+                        .WithMany("OwnedShifts")
+                        .HasForeignKey("ShiftOwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("House");
+
+                    b.Navigation("ShiftOwner");
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.Staff", b =>
+                {
+                    b.HasOne("Vikar.Api.Models.House", "House")
+                        .WithMany("StaffMembers")
+                        .HasForeignKey("HouseId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Vikar.Api.Models.User", "User")
+                        .WithOne("Staff")
+                        .HasForeignKey("Vikar.Api.Models.Staff", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("House");
+
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.WorkingHour", b =>
+                {
+                    b.HasOne("Vikar.Api.Models.House", "House")
+                        .WithMany("WorkingHours")
+                        .HasForeignKey("HouseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("House");
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.House", b =>
+                {
+                    b.Navigation("Shifts");
+
+                    b.Navigation("StaffMembers");
+
+                    b.Navigation("WorkingHours");
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.Shift", b =>
+                {
+                    b.Navigation("Assugnments");
+
+                    b.Navigation("Notifications");
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.Staff", b =>
+                {
+                    b.Navigation("Absences");
+
+                    b.Navigation("Assignments");
+
+                    b.Navigation("Availabilities");
+
+                    b.Navigation("Notifications");
+
+                    b.Navigation("OwnedShifts");
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.User", b =>
+                {
+                    b.Navigation("Staff");
                 });
 #pragma warning restore 612, 618
         }
