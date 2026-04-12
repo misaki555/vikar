@@ -1,6 +1,8 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function AdminPage() {
+  const navigate = useNavigate();
   return (
     <div style={page}>
       <div style={card}>
@@ -14,6 +16,8 @@ export default function AdminPage() {
           <button style={button}>Se brugere</button>
           <button style={button}>Se jobopslag</button>
           <button style={button}>Indstillinger</button>
+          <button style={button}
+                  onClick={() => navigate("/opret-bruger")}>Opret bruger</button>
         </div>
       </div>
     </div>

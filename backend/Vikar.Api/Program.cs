@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using Vikar.Api.Data;
 using Vikar.Api.Hubs;
 using Vikar.Api.Models;
+using Vikar.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,6 +59,10 @@ builder.Services.AddAuthentication(options =>
         }
     };
 });
+builder.Services.Configure<EmailSettings>(
+    builder.Configuration.GetSection("EmailSettings"));
+
+builder.Services.AddScoped<INterfaceEmailService, EmailService>();
 
 // ---------- Redis Distributed Cache ----------
 builder.Services.AddStackExchangeRedisCache(options =>

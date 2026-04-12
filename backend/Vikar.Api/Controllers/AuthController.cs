@@ -7,6 +7,7 @@ using System.Security.Claims;
 using System.Text;
 using Vikar.Api.Models;
 using Vikar.Api.DTOs.Auth;
+using Vikar.Api.Services;
 
 namespace Vikar.Api.Controllers;
 
@@ -16,11 +17,16 @@ public class AuthController : ControllerBase
 {
     private readonly UserManager<User> _userManager;
     private readonly IConfiguration _configuration;
+    private readonly INterfaceEmailService _emailService;
 
-    public AuthController(UserManager<User> userManager, IConfiguration configuration)
+    public AuthController(
+        UserManager<User> userManager, 
+        IConfiguration configuration,
+        INterfaceEmailService emailService)
     {
         _userManager = userManager;
         _configuration = configuration;
+        _emailService = emailService;
     }
 
     // POST /auth/login
@@ -97,7 +103,7 @@ public async Task<ActionResult> Register(RegisterDto dto)
     {
         UserName = dto.Email,
         Email = dto.Email,
-        IsActive = true,
+        IsActive = false,
         InviteToken = inviteToken,
         InviteTokenExpiry = DateTime.UtcNow.AddHours(48)
     };
@@ -106,8 +112,24 @@ public async Task<ActionResult> Register(RegisterDto dto)
     if (!result.Succeeded)
         return BadRequest(result.Errors);
 
+    
+    var roleResult = await _userManager.AddToRoleAsync(user, dto.Role.ToString());
+    if (!roleResult.Succeeded)
+        return BadRequest(roleResult.Errors);
     // 4. Assign role
-    await _userManager.AddToRoleAsync(user, dto.Role.ToString());
+    var inviteLink = $"http://localhost:5173/set-password?token={inviteToken}";
+
+    await _emailService.SendEmailAsync(
+        dto.Email,
+        "Invitation til Vikar System",
+        $@" 
+        <p>Hej</p>
+        <p>Du er blevet inviteret til Vikar System som <strong>{dto.Role}</strong>.</p>
+        <p>Klik på linket her for at oprette dit password:</p>
+        <p><a href='{inviteLink}'>Opret password</a></p>
+        <p>Linket udløber om 48 timer.</p>"
+    );
+ 
 
     // 5. Return invite token (later this goes in email)
     return Ok(new { inviteToken, message = "User created. Send this token to the user." });
@@ -138,6 +160,7 @@ public async Task<ActionResult> SetPassword(SetPasswordDto dto)
     // 4. Clear invite token so it can't be used again
     user.InviteToken = null;
     user.InviteTokenExpiry = null;
+    user.IsActive = true;
     await _userManager.UpdateAsync(user);
 
     return Ok("Password set successfully. You can now log in.");
