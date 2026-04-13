@@ -19,6 +19,7 @@
 - [Node.js 20+](https://nodejs.org/)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 - [Git](https://git-scm.com/)
+- [Mailtrap] (https://mailtrap.io/inboxes/4540346/messages/5433342809) - for testing the user creation.
 
 ## Getting Started
 
@@ -51,6 +52,9 @@ cd frontend
 npm install
 npm run dev
 ```
+### 4. Mailtrap
+
+- login with your Google conto. Write the email when create the user (ex: test@test.dk). Remember that every time you will create a user, så use new email. 
 
 ## Project Structure
 
