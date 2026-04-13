@@ -5,7 +5,7 @@ using MimeKit;
 
 namespace Vikar.Api.Services;
 
-public class EmailService : INterfaceEmailService 
+public class EmailService : IEmailService 
 {
     private readonly EmailSettings _settings;
 

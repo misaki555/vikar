@@ -17,12 +17,12 @@ public class AuthController : ControllerBase
 {
     private readonly UserManager<User> _userManager;
     private readonly IConfiguration _configuration;
-    private readonly INterfaceEmailService _emailService;
+    private readonly IEmailService _emailService;
 
     public AuthController(
         UserManager<User> userManager, 
         IConfiguration configuration,
-        INterfaceEmailService emailService)
+        IEmailService emailService)
     {
         _userManager = userManager;
         _configuration = configuration;
@@ -132,7 +132,7 @@ public async Task<ActionResult> Register(RegisterDto dto)
  
 
     // 5. Return invite token (later this goes in email)
-    return Ok(new { inviteToken, message = "User created. Send this token to the user." });
+    return Ok(new { message = "Invitation sendt til email." });
 }
 
 // POST /auth/set-password

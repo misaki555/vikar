@@ -62,7 +62,7 @@ builder.Services.AddAuthentication(options =>
 builder.Services.Configure<EmailSettings>(
     builder.Configuration.GetSection("EmailSettings"));
 
-builder.Services.AddScoped<INterfaceEmailService, EmailService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 // ---------- Redis Distributed Cache ----------
 builder.Services.AddStackExchangeRedisCache(options =>
