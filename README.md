@@ -54,7 +54,7 @@ npm run dev
 ```
 ### 4. Mailtrap
 
-- login with your Google conto. Write the email when create the user (ex: test@test.dk). Remember that every time you will create a user, så use new email. 
+- Login with your Google conto choose the EmailSandkasse. Write the email when create the user (ex: test@test.dk). Remember that every time you will create a user, så use new email. 
 
 ## Project Structure
 
