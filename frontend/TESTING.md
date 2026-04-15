@@ -32,5 +32,4 @@ From the `frontend` directory:
 ```bash
 npm install
 npm test
-``
-
+```
