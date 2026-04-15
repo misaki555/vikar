@@ -1,7 +1,7 @@
 namespace Vikar.Api.Tests;
 
 using Xunit;
-public class UnitTest1
+public class ExampleTest
 {
     //Fact er en simpel test uden parametre/input
     [Fact]
