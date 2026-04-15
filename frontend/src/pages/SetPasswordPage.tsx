@@ -6,10 +6,52 @@ import Card from "../components/Card";
 export default function SetPasswordPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+
+  //Get token from URL
+  const token = new URLSearchParams(window.location.search).get("token");
+
+const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: connect to backend
+    setError("");
+
+   
+    if (password !== confirm) {
+      setError("Passwords do not match");
+      return;
+    }
+
+    
+    if (!token) {
+      setError("Invalid invite link");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/auth/set-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, password })
+      });
+
+if (!response.ok) {
+  const text = await response.text();
+  if (text.includes("token")) {
+    setError("Invalid or expired link");
+  } else {
+    setError("Password does not meet requirements: min 6 characters, 1 uppercase, 1 number, 1 special character (!@#$...)");
+  }
+  return;
+}
+
+
+      
+      window.location.href = "/";
+
+    } catch {
+      setError("Could not connect to server");
+    }
   };
 
   return (
@@ -31,6 +73,7 @@ export default function SetPasswordPage() {
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
           />
+          {error && <p style={{ color: "red", fontSize: "14px" }}>{error}</p>}
           <Button variant="primary" fullWidth type="submit">
             Set Password
           </Button>
