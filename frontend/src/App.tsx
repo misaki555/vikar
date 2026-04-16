@@ -4,6 +4,7 @@ import HomePage from "./pages/homepage";
 import AdminPage from "./pages/adminpage";
 import SetPasswordPage from "./pages/SetPasswordPage";
 import OpretBruger from "./pages/opretBruger";
+import AbsencePage from "./pages/absencepage";
 
 
 
@@ -18,6 +19,8 @@ function App() {
       <Route path="/admin" element={token ? <AdminPage /> : <Navigate to="/" />} />
       <Route path="/set-password" element={<SetPasswordPage />} />
       <Route path="/opret-bruger" element={token ? <OpretBruger /> : <Navigate to="/" />} />
+      <Route path="/absent-list" element={token ? <AbsencePage /> : <Navigate to="/" />} />
+
     </Routes>
   );
 }
