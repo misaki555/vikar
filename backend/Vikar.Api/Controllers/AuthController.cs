@@ -8,6 +8,7 @@ using System.Text;
 using Vikar.Api.Models;
 using Vikar.Api.DTOs.Auth;
 using Vikar.Api.Services;
+using Vikar.Api.Data;
 
 namespace Vikar.Api.Controllers;
 
@@ -18,15 +19,18 @@ public class AuthController : ControllerBase
     private readonly UserManager<User> _userManager;
     private readonly IConfiguration _configuration;
     private readonly IEmailService _emailService;
+    private readonly AppDbContext _context;
 
     public AuthController(
-        UserManager<User> userManager, 
+        UserManager<User> userManager,
         IConfiguration configuration,
-        IEmailService emailService)
+        IEmailService emailService,
+        AppDbContext context)
     {
         _userManager = userManager;
         _configuration = configuration;
         _emailService = emailService;
+        _context = context;
     }
 
     // POST /auth/login
@@ -82,12 +86,10 @@ public class AuthController : ControllerBase
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-// [Authorize(Roles = "Admin")] means only admin can call this. 
-//To test it in Swagger you need to send the JWT token from your 
-//login. 
+ 
 // POST /auth/register
 [HttpPost("register")]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin")] //only admin can call this
 public async Task<ActionResult> Register(RegisterDto dto)
 {
     // 1. Check if email already exists
@@ -98,7 +100,7 @@ public async Task<ActionResult> Register(RegisterDto dto)
     // 2. Generate invite token
     var inviteToken = Guid.NewGuid().ToString();
 
-    // 3. Create user (no password yet)
+    // 3. Create user
     var user = new User
     {
         UserName = dto.Email,
@@ -116,7 +118,17 @@ public async Task<ActionResult> Register(RegisterDto dto)
     var roleResult = await _userManager.AddToRoleAsync(user, dto.Role.ToString());
     if (!roleResult.Succeeded)
         return BadRequest(roleResult.Errors);
-    // 4. Assign role
+
+    // 4. Create Staff record
+    _context.Staff.Add(new Staff
+    {
+        UserId = user.Id,
+        FirstName = dto.FirstName,
+        LastName = dto.LastName,
+        ContractHours = 0
+    });
+    await _context.SaveChangesAsync();
+
     var inviteLink = $"http://localhost:5173/set-password?token={inviteToken}";
 
     await _emailService.SendEmailAsync(
@@ -131,7 +143,7 @@ public async Task<ActionResult> Register(RegisterDto dto)
     );
  
 
-    // 5. Return invite token (later this goes in email)
+    // 5. Return invite token
     return Ok(new { message = "Invitation sendt til email." });
 }
 
