@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import { fonts } from "../styles/theme";
@@ -7,6 +8,7 @@ type TabType = "users" | "houses" | "roles";
 
 export default function AdminHomePage() {
   const [activeTab, setActiveTab] = useState<TabType>("users");
+  const navigate = useNavigate();
 
   return (
     <div style={page}>
@@ -30,15 +32,15 @@ export default function AdminHomePage() {
         {/* STATS */}
         <div style={grid}>
           <Card style={statCard}>
-            <p style={statTitle}>Total Users</p>
+            <p style={statTitle}>Total Bruger</p>
             <p style={statNumber}>0</p>
           </Card>
           <Card style={statCard}>
-            <p style={statTitle}>Houses</p>
+            <p style={statTitle}>Huse</p>
             <p style={statNumber}>0</p>
           </Card>
           <Card style={statCard}>
-            <p style={statTitle}>Active Substitutes</p>
+            <p style={statTitle}>Aktive Vikarer</p>
             <p style={statNumber}>0</p>
           </Card>
         </div>
@@ -50,17 +52,23 @@ export default function AdminHomePage() {
           {/* Tabs */}
           <div style={tabs}>
             <div style={activeTab === "users" ? tabActive : tab}
-              onClick={() => setActiveTab("users")}>Users</div>
+               onClick={() => setActiveTab("users")}>Bruger</div>
             <div style={activeTab === "houses" ? tabActive : tab}
-              onClick={() => setActiveTab("houses")}>Houses</div>
+              onClick={() => setActiveTab("houses")}>Huse</div>
             <div style={activeTab === "roles" ? tabActive : tab}
-              onClick={() => setActiveTab("roles")}>Roles</div>
+              onClick={() => setActiveTab("roles")}>Roller</div>
           </div>
 
           {/* Tab content */}
           {activeTab === "users" && (
             <div style={placeholder}>
-              User management kommer her
+             <div style={section}>
+          <button style={button}>Se brugere</button>
+          <button style={button}>Se jobopslag</button>
+          <button style={button}>Indstillinger</button>
+          <button style={button}
+                  onClick={() => navigate("/opret-bruger")}>Opret bruger</button>
+        </div>
             </div>
           )}
           {activeTab === "houses" && (
@@ -140,4 +148,19 @@ const placeholder: React.CSSProperties = {
   alignItems: "center",
   justifyContent: "center",
   color: "#9ca3af",
+};
+
+const section: React.CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  gap: "12px"
+};
+
+const button: React.CSSProperties = {
+  padding: "12px",
+  backgroundColor: "#3b82f6",
+  color: "white",
+  border: "none",
+  borderRadius: "6px",
+  cursor: "pointer"
 };
