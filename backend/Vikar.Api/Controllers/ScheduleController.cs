@@ -8,7 +8,7 @@ using Vikar.Api.DTOs.Schedule;
 namespace Vikar.Api.Controllers;
 
 [ApiController]
-[Route("api/schedule")]
+[Route("schedule")]
 [Authorize]
 public class ScheduleController : ControllerBase
 {

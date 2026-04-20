@@ -1,77 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { colors, fonts, fontSizes } from "../styles/theme";
 import type { WeekSchedule, HouseSchedule, StaffRow, ShiftSlot } from "../types/schedule";
+import api from "../services/api";
 
-// ─── Dummy data — replace with API response ───────────────────────────────────
-const DUMMY_WEEK: WeekSchedule = {
-  weekStart: "2026-04-13",
-  weekLabel: "April 13 - April 17, 2026",
-  houses: [
-    {
-      id: "1",
-      name: "Sunshine",
-      hours: "07:00 - 17:00 (Tidlig fri: 15:00)",
-      staffCount: 3,
-      childrenCount: 11,
-      isFullyStaffed: true,
-      notes: { monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-      staff: [
-        {
-          id: "s1", name: "Anna Johansson", weeklyHours: "37h",
-          shifts: {
-            monday: { start: "08:00", end: "16:00" },
-            tuesday: { start: "08:00", end: "16:00" },
-            wednesday: { start: "08:00", end: "16:00" },
-            thursday: { start: "08:00", end: "16:00" },
-            friday: { start: "08:00", end: "16:00" },
-          },
-        },
-        {
-          id: "s2", name: "Erik Andersson", weeklyHours: "37h",
-          shifts: {
-            monday: { start: "08:00", end: "16:00" },
-            tuesday: { start: "08:00", end: "16:00" },
-            wednesday: { start: "08:00", end: "16:00" },
-            thursday: { start: "08:00", end: "16:00" },
-            friday: { start: "08:00", end: "16:00" },
-          },
-        },
-        {
-          id: "s3", name: "Maria Svensson", weeklyHours: "37h",
-          shifts: {
-            monday: { start: "08:00", end: "16:00" },
-            tuesday: { start: "08:00", end: "16:00" },
-            wednesday: { start: "08:00", end: "16:00" },
-            thursday: { start: "08:00", end: "16:00" },
-            friday: { start: "08:00", end: "16:00" },
-          },
-        },
-      ],
-    },
-    {
-      id: "2",
-      name: "Regnbuen",
-      hours: "06:30 - 17:00",
-      staffCount: 2,
-      childrenCount: 9,
-      isFullyStaffed: false,
-      notes: { monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-      staff: [
-        {
-          id: "s4", name: "Lars Nielsen", weeklyHours: "37h",
-          shifts: {
-            monday: { start: "06:30", end: "14:30" },
-            tuesday: { start: "06:30", end: "14:30" },
-            wednesday: null,
-            thursday: { start: "06:30", end: "14:30" },
-            friday: { start: "06:30", end: "14:30" },
-          },
-        },
-      ],
-    },
-  ],
-};
-// ─────────────────────────────────────────────────────────────────────────────
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday"] as const;
 const DAY_LABELS = [
@@ -98,20 +29,11 @@ export default function ScheduleGrid() {
   const fetchSchedule = async (weekStart: string) => {
     setLoading(true);
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`/api/schedule?weekStart=${weekStart}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      if (!res.ok) {
-        //intet skema
-        return;
-      }
-
-      const data: WeekSchedule = await res.json();
-      setSchedule(data);
+      const res = await api.get<WeekSchedule>(`/schedule?weekStart=${weekStart}`);
+      console.log("API response:", res.data);
+      setSchedule(res.data);
     } catch {
-      alert("Kunne ikke forbinde til serveren");
+      alert("Kunne ikke hente skema");
     } finally {
       setLoading(false);
     }
@@ -135,7 +57,7 @@ export default function ScheduleGrid() {
 
   const collapseAll = () => {
     const all: Record<string, boolean> = {};
-    schedule.houses.forEach((h) => (all[h.id] = true));
+    schedule.houses.forEach((h) => (all[String(h.id)] = true));
     setCollapsed(all);
   };
 
@@ -145,7 +67,7 @@ export default function ScheduleGrid() {
     const all: Record<string, boolean> = {};
     schedule.houses
       .filter((h) => h.isFullyStaffed)
-      .forEach((h) => (all[h.id] = true));
+      .forEach((h) => (all[String(h.id)] = true));
     setCollapsed((prev) => ({ ...prev, ...all }));
   };
 
@@ -194,10 +116,10 @@ export default function ScheduleGrid() {
         {/* Houses */}
         {schedule.houses.map((house) => (
           <HouseRows
-            key={house.id}
+            key={String(house.id)}
             house={house}
-            collapsed={!!collapsed[house.id]}
-            onToggle={() => toggleCollapse(house.id)}
+            collapsed={!!collapsed[String(house.id)]}
+            onToggle={() => toggleCollapse(String(house.id))}
             onAddCoverage={handleAddCoverage}
             onAssignSub={handleAssignSub}
           />
@@ -217,7 +139,7 @@ function HouseRows({
   onToggle: () => void;
   onAddCoverage: (houseId: string, day: string) => void;
   onAssignSub: (staffId: string, day: string) => void;
-}) {
+  }) {
   const bg = house.isFullyStaffed ? "#f0fdf4" : "#fff7ed";
   const border = house.isFullyStaffed ? "#86efac" : "#fdba74";
   const textColor = house.isFullyStaffed ? "#15803d" : "#c2410c";
@@ -249,7 +171,7 @@ function HouseRows({
           {/* Staff rows */}
           {house.staff.map((staff) => (
             <StaffShiftRow
-              key={staff.id}
+              key={String(staff.id)}
               staff={staff}
               onAssignSub={onAssignSub}
             />
@@ -258,7 +180,7 @@ function HouseRows({
           {/* Extra Coverage row */}
           <div style={{ ...rowLabel, color: "#7c3aed" }}>👤 Extra Coverage</div>
           {DAYS.map((day) => (
-            <div key={day} style={addCoverageCell} onClick={() => onAddCoverage(house.id, day)}>
+            <div key={day} style={addCoverageCell} onClick={() => onAddCoverage(String(house.id), day)}>
               + Add
             </div>
           ))}
@@ -293,7 +215,7 @@ function StaffShiftRow({
                 <button
                   style={subIcon}
                   title="Assign substitute"
-                  onClick={() => onAssignSub(staff.id, day)}
+                  onClick={() => onAssignSub(String(staff.id), day)}
                 >
                   👤
                 </button>
