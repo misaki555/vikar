@@ -2,6 +2,8 @@ import React, { useState } from "react";
 
 export default function OpretBruger() {
   const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [role, setRole] = useState<number>(1);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -16,16 +18,13 @@ export default function OpretBruger() {
       const token = localStorage.getItem("token");
 
 
-      const response = await fetch("http://localhost:5002/auth/register", {
+      const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          email,
-          role,
-        }),
+        body: JSON.stringify({ email, firstName, lastName, role }),
       });
 
       //const data = await response.json();
@@ -47,10 +46,10 @@ export default function OpretBruger() {
         return;
       }
 
-      setMessage(
-        `Bruger oprettet. Invite link/token: ${data.inviteLink ?? data.inviteToken ?? ""}`
-      );
+      setMessage("Invitation sendt til " + email);
       setEmail("");
+      setFirstName("");
+      setLastName("");
       setRole(1);
     } catch (err) {
       console.error(err);
@@ -64,6 +63,24 @@ export default function OpretBruger() {
         <h1>Opret bruger</h1>
 
         <form onSubmit={handleCreateUser} style={form}>
+          <label>Fornavn</label>
+          <input
+            type="text"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            required
+            style={input}
+          />
+
+          <label>Efternavn</label>
+          <input
+            type="text"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            required
+            style={input}
+          />
+
           <label>Email</label>
           <input
             type="email"
