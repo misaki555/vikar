@@ -4,15 +4,18 @@ import { colors, fonts, fontSizes, spacing, radii, shadows } from "../styles/the
 export default function SubstitutePage() {
   return (
     <div style={{ 
-      background: colors.pageBg, 
+      background: colors.primaryLight, 
+      width: "100vw",
       minHeight: "100vh", 
-      fontFamily: fonts.base 
+      fontFamily: fonts.base,
+      overflowX: "hidden",
     }}>
       
       {/* HEADER */}
       <div style={{ 
         display: "flex", 
         justifyContent: "space-between", 
+        alignItems: "center",
         padding: "20px 40px" 
       }}>
         <div>
@@ -25,12 +28,20 @@ export default function SubstitutePage() {
         </div>
 
         <button style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+
           background: colors.white,
           border: `1px solid ${colors.border}`,
           borderRadius: radii.button,
           padding: "10px 16px",
-          cursor: "pointer"
+          cursor: "pointer",
+
+          boxShadow: shadows.card,
+          fontWeight: 500
         }}>
+          <span style={{ fontSize: "15px" }}>↪</span>
           Logout
         </button>
       </div>
@@ -44,7 +55,7 @@ export default function SubstitutePage() {
         {["Upcoming Shifts", "This Week", "Completed"].map((title) => (
           <div key={title} style={{
             flex: 1,
-            background: colors.cardBg,
+            background: colors.white,
             padding: "20px",
             borderRadius: radii.card,
             boxShadow: shadows.card
@@ -58,7 +69,7 @@ export default function SubstitutePage() {
       {/* MAIN CARD */}
       <div style={{
         margin: "40px",
-        background: colors.cardBg,
+        background: colors.white,
         borderRadius: radii.card,
         padding: spacing.cardPadding,
         boxShadow: shadows.card
