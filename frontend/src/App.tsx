@@ -14,6 +14,7 @@ import AdminHomePage from "./pages/adminHomePage";
 
 function App() {
   const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
 
   return (
     <Routes>
@@ -21,7 +22,7 @@ function App() {
       <Route path="/home" element={token ? <HomePage /> : <Navigate to="/" />} /> 
       <Route path="/set-password" element={<SetPasswordPage />} />
       <Route path="/opret-bruger" element={token ? <OpretBruger /> : <Navigate to="/" />} />
-      <Route path="/subtitute" element={token ? <SubtitutePage /> : <Navigate to="/" />} />
+      <Route path="/subtitute" element={token && role === "Substitute"? <SubtitutePage /> : <Navigate to="/" />} />
       <Route path="/absent-list" element={token ? <AbsencePage /> : <Navigate to="/" />} />
       <Route path="/admin-home" element={token ? <AdminHomePage /> : <Navigate to="/" />} />
       <Route path="/admin" element={token ? <AdminHomePage /> : <Navigate to="/" />} />

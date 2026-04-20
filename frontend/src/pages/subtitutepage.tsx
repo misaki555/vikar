@@ -1,7 +1,7 @@
 import React from "react";
 import { colors, fonts, fontSizes, spacing, radii, shadows } from "../styles/theme";
 
-export default function SubstitutePage() {
+export default function SubtitutePage() {
   return (
     <div style={{ 
       background: colors.primaryLight, 
