@@ -41,7 +41,7 @@ export default function SubstitutePage() {
           boxShadow: shadows.card,
           fontWeight: 500
         }}>
-          <span style={{ fontSize: "15px" }}>↪</span>
+          <span style={{ fontSize: "15px" }}></span>
           Logout
         </button>
       </div>
