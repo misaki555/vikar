@@ -63,7 +63,6 @@ public class AbsenceController : ControllerBase
     }
 
     // DELETE /absences/{id}
-    // Removes an absence (undo)
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin,Supervisor")]
     public async Task<ActionResult> DeleteAbsence(int id)
@@ -71,10 +70,31 @@ public class AbsenceController : ControllerBase
         var absence = await _db.Absences.FindAsync(id);
         if (absence == null) return NotFound("Absence not found");
 
+        // Find the shift for this staff member on this date
+        var shift = await _db.Shifts
+            .Include(s => s.Assugnments)
+            .FirstOrDefaultAsync(s =>
+                s.ShiftOwnerId == absence.StaffId &&
+                s.Date == absence.FirstAbsenceDate);
+
+        if (shift != null)
+        {
+            // Remove any substitute assignments on this shift
+            var assignments = shift.Assugnments
+                .Where(a => a.Status != AssignmentStatus.Rejected)
+                .ToList();
+
+            foreach (var assignment in assignments)
+                _db.Assignments.Remove(assignment);
+
+            // Reset shift status back to Open
+            shift.Status = ShiftStatus.Open;
+        }
+
         _db.Absences.Remove(absence);
         await _db.SaveChangesAsync();
 
-        return Ok(new { message = "Absence removed" });
+        return Ok(new { message = "Absence and substitute assignment removed" });
     }
 
     // GET /absences/available-subs?date=2026-04-21

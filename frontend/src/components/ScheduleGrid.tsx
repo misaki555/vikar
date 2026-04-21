@@ -55,6 +55,25 @@ export default function ScheduleGrid() {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(false);
 
+
+  const handleRemoveAbsence = async (absenceId: number) => {
+    try {
+      await api.delete(`/absences/${absenceId}`);
+      fetchSchedule(currentWeekStart);
+    } catch {
+      alert("Kunne ikke fjerne fravær");
+    }
+  };
+
+  const handleRemoveExtraCoverage = async (shiftId: number) => {
+    try {
+      await api.delete(`/shifts/${shiftId}`);
+      fetchSchedule(currentWeekStart);
+    } catch {
+      alert("Kunne ikke fjerne ekstra dækning");
+    }
+  };
+
   // Absence modal
   const [absenceModal, setAbsenceModal] = useState<AbsenceModalState>(null);
   const [absenceNote, setAbsenceNote] = useState("");
@@ -233,6 +252,8 @@ export default function ScheduleGrid() {
             onToggle={() => toggleCollapse(String(house.id))}
             onMarkAbsent={openAbsenceModal}
             onOpenSubPicker={openSubPicker}
+            onRemoveExtraCoverage={handleRemoveExtraCoverage}
+            onRemoveAbsence={handleRemoveAbsence}
           />
         ))}
       </div>
@@ -304,18 +325,21 @@ export default function ScheduleGrid() {
 // ─── House rows ───────────────────────────────────────────────────────────────
 
 function HouseRows({
-  house, weekStart, collapsed, onToggle, onMarkAbsent, onOpenSubPicker,
+  house, weekStart, collapsed, onToggle, onMarkAbsent, onOpenSubPicker, onRemoveExtraCoverage, onRemoveAbsence,
 }: {
   house: HouseSchedule;
   weekStart: string;
   collapsed: boolean;
   onToggle: () => void;
   onMarkAbsent: (staffId: number, shiftId: number, date: string, staffName: string, houseName: string) => void;
-  onOpenSubPicker: (shiftId: number | null, houseId: number | null, date: string) => void;
+    onOpenSubPicker: (shiftId: number | null, houseId: number | null, date: string) => void;
+  onRemoveExtraCoverage: (shiftId: number) => void;
+  onRemoveAbsence: (absenceId: number) => void;
 }) {
   const bg = house.isFullyStaffed ? "#f0fdf4" : "#fff7ed";
   const border = house.isFullyStaffed ? "#86efac" : "#fdba74";
   const textColor = house.isFullyStaffed ? "#15803d" : "#c2410c";
+
 
   return (
     <>
@@ -348,6 +372,7 @@ function HouseRows({
               weekStart={weekStart}
               onMarkAbsent={onMarkAbsent}
               onOpenSubPicker={onOpenSubPicker}
+              onRemoveAbsence={onRemoveAbsence}
             />
           ))}
 
@@ -356,15 +381,17 @@ function HouseRows({
           {DAYS.map((day, i) => {
             const slots: ExtraCoverageSlot[] = house.extraCoverage?.[day] ?? [];
             const date = dayNameToDate(weekStart, i);
+
             return (
               <div key={day} style={extraCell}>
                 {slots.map(slot => (
-                  <div key={slot.shiftId} style={extraSlot}>
-                    {slot.assignedSub ? (
-                      <span style={{ fontSize: "12px", color: "#7c3aed" }}>{slot.assignedSub.name}</span>
-                    ) : (
-                      <span style={{ fontSize: "12px", color: colors.textMid }}>—</span>
-                    )}
+                  <div key={slot.shiftId} style={{ ...extraSlot, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span style={{ fontSize: "12px", color: "#7c3aed" }}>
+                      {slot.assignedSub ? slot.assignedSub.name : "—"}
+                    </span>
+                    <button style={removeBtn} title="Fjern" onClick={() => onRemoveExtraCoverage(slot.shiftId)}>
+                      ✕
+                    </button>
                   </div>
                 ))}
                 <div
@@ -385,13 +412,14 @@ function HouseRows({
 // ─── Staff shift row ──────────────────────────────────────────────────────────
 
 function StaffShiftRow({
-  staff, houseName, weekStart, onMarkAbsent, onOpenSubPicker,
+  staff, houseName, weekStart, onMarkAbsent, onOpenSubPicker, onRemoveAbsence,
 }: {
   staff: StaffRow;
   houseName: string;
   weekStart: string;
   onMarkAbsent: (staffId: number, shiftId: number, date: string, staffName: string, houseName: string) => void;
-  onOpenSubPicker: (shiftId: number | null, houseId: number | null, date: string) => void;
+    onOpenSubPicker: (shiftId: number | null, houseId: number | null, date: string) => void;
+  onRemoveAbsence: (absenceId: number) => void;
 }) {
   return (
     <>
@@ -410,19 +438,24 @@ function StaffShiftRow({
               slot.hasAbsence ? (
                 slot.assignedSub ? (
                   // Absent — sub assigned
-                  <div style={subAssignedCell}>
+                  <div style={{ ...subAssignedCell, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <span style={{ fontSize: "12px", color: "#7c3aed" }}>
                       👤 {slot.assignedSub.name}
                     </span>
+                    <button style={removeBtn} title="Fjern fravær" onClick={() => onRemoveAbsence(slot.absenceId!)}>
+                      ✕
+                    </button>
                   </div>
                 ) : (
                   // Absent — no sub yet
-                  <div
-                    style={addSubCell}
-                    onClick={() => onOpenSubPicker(slot.shiftId, null, date)}
-                  >
-                    + Tilføj vikar
-                  </div>
+                   <div style={{ display: "flex", gap: "6px", width: "100%" }}>
+                     <div style={{ ...addSubCell, flex: 1 }} onClick={() => onOpenSubPicker(slot.shiftId, null, date)}>
+                       + Tilføj vikar
+                     </div>
+                      <button style={removeBtn} title="Fjern fravær" onClick={() => onRemoveAbsence(slot.absenceId!)}>
+                       ✕
+                     </button>
+                   </div>
                 )
               ) : (
                 // Normal shift
@@ -594,4 +627,10 @@ const subRow: React.CSSProperties = {
   border: `1px solid ${colors.border}`, backgroundColor: "#f9fafb",
   cursor: "pointer", textAlign: "left", fontSize: "14px",
   color: colors.textDark, fontFamily: fonts.base,
+};
+
+const removeBtn: React.CSSProperties = {
+  background: "none", border: "none", cursor: "pointer",
+  fontSize: "12px", color: "#9ca3af", padding: "2px 4px",
+  borderRadius: "4px", lineHeight: 1,
 };
