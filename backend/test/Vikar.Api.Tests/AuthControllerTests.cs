@@ -7,6 +7,8 @@ using Vikar.Api.Models;
 using Vikar.Api.DTOs.Auth;
 using Vikar.Api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Vikar.Api.Data;
 
 namespace Vikar.Api.Tests.Controllers;
 
@@ -31,10 +33,16 @@ public class AuthControllerTests
         var configMock = new Mock<IConfiguration>();
         var emailMock = new Mock<IEmailService>();
 
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+        .UseInMemoryDatabase(databaseName: "TestDb")
+        .Options;
+
+        var context = new AppDbContext(options);
         var controller = new AuthController(
             userManagerMock.Object,
             configMock.Object,
-            emailMock.Object
+            emailMock.Object,
+            context
         );
 
         var dto = new LoginDto
@@ -73,10 +81,18 @@ public class AuthControllerTests
         var configMock = new Mock<IConfiguration>();
         var emailMock = new Mock<IEmailService>();
 
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+        .UseInMemoryDatabase(databaseName: "TestDb")
+        .Options;
+
+        var context = new AppDbContext(options);
+
         var controller = new AuthController(
             userManagerMock.Object,
             configMock.Object,
-            emailMock.Object
+            emailMock.Object,
+            context
+            
         );
 
         var dto = new LoginDto
@@ -131,10 +147,17 @@ public class AuthControllerTests
 
         var emailMock = new Mock<IEmailService>();
 
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+        .UseInMemoryDatabase(databaseName: "TestDb")
+        .Options;
+
+        var context = new AppDbContext(options);
+
         var controller = new AuthController(
             userManagerMock.Object,
             configMock.Object,
-            emailMock.Object
+            emailMock.Object,
+            context
         );
 
         var dto = new LoginDto
