@@ -62,11 +62,26 @@ public class ShiftController : ControllerBase
         return Ok(new { message = "Shift created", shiftId = shift.ShiftId });
     }
 
+
+    [HttpGet("get week")]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult> GetShifts([FromQuery] string weekStart)
+    {
+        if (!DateOnly.TryParse(weekStart, out var monday))
+            return BadRequest();
+        var friday = monday.AddDays(4);
+        var shifts = await _db.Shifts
+            .Where(s => s.Date >= monday && s.Date <= friday)
+            .Select(s => new { s.ShiftId, s.Date, s.ShiftOwnerId })
+            .ToListAsync();
+        return Ok(shifts);
+    }
+
     // POST /shifts/generate-week
     // Auto-generates shifts for all staff in all houses for a given week
     // based on their house WorkingHours. Skips days where IsOpen = false.
     [HttpPost("generate-week")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Supervisor")]
     public async Task<ActionResult> GenerateWeek([FromBody] GenerateWeekDto dto)
     {
         if (!DateOnly.TryParse(dto.WeekStart, out var monday))
@@ -81,25 +96,13 @@ public class ShiftController : ControllerBase
         var skipped = 0;
 
         foreach (var house in houses)
-        {
-            print("test 1")
+        {   
             foreach (var staff in house.StaffMembers)
             {
-                print("test 2")
                 // Go through Mon-Fri
                 for (int i = 0; i < 5; i++)
                 {
                     var date = monday.AddDays(i);
-                    var weekDay = (WeekDay)i; // Monday=0 ... Friday=4
-
-                    var workingHour = house.WorkingHours
-                        .FirstOrDefault(w => w.WeekDay == weekDay && w.IsOpen);
-
-                    if (workingHour == null)
-                    {
-                        skipped++;
-                        continue; // House is closed this day
-                    }
 
                     // Skip if shift already exists
                     var exists = await _db.Shifts
@@ -114,8 +117,8 @@ public class ShiftController : ControllerBase
                     {
                         HouseId = house.HouseId,
                         Date = date,
-                        StartWork = workingHour.StartWork,
-                        EndWork = workingHour.EndWork,
+                        StartWork = new TimeOnly(8, 0),
+                        EndWork = new TimeOnly(16, 0),
                         ShiftOwnerId = staff.StaffId,
                         Status = ShiftStatus.Open,
                         Urgency = UrgencyLevel.Low,
