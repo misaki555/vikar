@@ -12,20 +12,28 @@ public class HouseScheduleDto
     public int Id { get; set; }
     public string Name { get; set; } = "";
     public string Area { get; set; } = "";
-    public string Hours { get; set; } = ""; 
+    public string Hours { get; set; } = "";
     public int StaffCount { get; set; }
     public int ChildrenCount { get; set; }
     public int Norm { get; set; }
     public bool IsFullyStaffed { get; set; }
     public List<StaffRowDto> Staff { get; set; } = [];
     public NotesDaysDto Notes { get; set; } = new();
+    public Dictionary<string, List<ExtraCoverageSlotDto>> ExtraCoverage { get; set; } = new()
+    {
+        ["monday"] = [],
+        ["tuesday"] = [],
+        ["wednesday"] = [],
+        ["thursday"] = [],
+        ["friday"] = [],
+    };
 }
 
 public class StaffRowDto
 {
     public int Id { get; set; }
-    public string Name { get; set; } = ""; 
-    public string WeeklyHours { get; set; } = ""; 
+    public string Name { get; set; } = "";
+    public string WeeklyHours { get; set; } = "";
     public ShiftDaysDto Shifts { get; set; } = new();
 }
 
@@ -41,11 +49,13 @@ public class ShiftDaysDto
 public class ShiftSlotDto
 {
     public int ShiftId { get; set; }
-    public string Start { get; set; } = ""; 
-    public string End { get; set; } = ""; 
-    public string Status { get; set; } = ""; 
-    public string ShiftType { get; set; } = ""; 
+    public string Start { get; set; } = "";
+    public string End { get; set; } = "";
+    public string Status { get; set; } = "";
+    public string ShiftType { get; set; } = "";
     public string? Note { get; set; }
+    public bool HasAbsence { get; set; }
+    public int? AbsenceId { get; set; }
     public AssignedSubDto? AssignedSub { get; set; }
 }
 
@@ -57,6 +67,14 @@ public class AssignedSubDto
     public string Status { get; set; } = "";
 }
 
+public class ExtraCoverageSlotDto
+{
+    public int ShiftId { get; set; }
+    public string Start { get; set; } = "";
+    public string End { get; set; } = "";
+    public AssignedSubDto? AssignedSub { get; set; }
+}
+
 public class NotesDaysDto
 {
     public string Monday { get; set; } = "";
@@ -66,18 +84,17 @@ public class NotesDaysDto
     public string Friday { get; set; } = "";
 }
 
-
-
 public class AssignSubstituteDto
 {
     public int ShiftId { get; set; }
-    public int SubstituteId { get; set; } 
+    public int SubstituteId { get; set; }
 }
 
 public class CreateExtraCoverageDto
 {
     public int HouseId { get; set; }
-    public string Date { get; set; } = ""; 
-    public string Start { get; set; } = ""; 
-    public string End { get; set; } = ""; 
+    public string Date { get; set; } = "";
+    public string Start { get; set; } = "08:00";
+    public string End { get; set; } = "16:00";
+    public int SubstituteId { get; set; }
 }

@@ -5,6 +5,8 @@ export type ShiftSlot = {
   status: string;
   shiftType: string;
   note?: string;
+  hasAbsence: boolean;
+  absenceId?: number;
   assignedSub?: {
     assignmentId: number;
     staffId: number;
@@ -26,6 +28,18 @@ export type StaffRow = {
   };
 };
 
+export type ExtraCoverageSlot = {
+  shiftId: number;
+  start: string;
+  end: string;
+  assignedSub?: {
+    assignmentId: number;
+    staffId: number;
+    name: string;
+    status: string;
+  };
+};
+
 export type HouseSchedule = {
   id: number;
   name: string;
@@ -39,10 +53,22 @@ export type HouseSchedule = {
   notes: {
     monday: string; tuesday: string; wednesday: string; thursday: string; friday: string;
   };
+  extraCoverage: {
+    monday: ExtraCoverageSlot[];
+    tuesday: ExtraCoverageSlot[];
+    wednesday: ExtraCoverageSlot[];
+    thursday: ExtraCoverageSlot[];
+    friday: ExtraCoverageSlot[];
+  };
 };
 
 export type WeekSchedule = {
   weekStart: string;
   weekLabel: string;
   houses: HouseSchedule[];
+};
+
+export type AvailableSub = {
+  staffId: number;
+  name: string;
 };
