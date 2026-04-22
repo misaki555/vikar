@@ -3,6 +3,8 @@ import Button from "../components/Button";
 import Card from "../components/Card";
 import { fonts } from "../styles/theme";
 import { useNavigate } from "react-router-dom";
+import { colors, fonts, fontSizes } from "../styles/theme";
+import ScheduleGrid from "../components/ScheduleGrid";
 
 type TabType = "schedule" | "subs" | "absences" | "staff" | "timesheets";
 
@@ -113,38 +115,7 @@ export default function HomePage() {
 
           {/* TAB CONTENT */}
           {activeTab === "schedule" && (
-            <>
-              {/* Legend */}
-              <div style={legend}>
-                <div style={legendItem}>
-                  <div style={{ ...legendBox, borderColor: "green", background: "#dcfce7" }} />
-                  Permanent
-                </div>
-
-                <div style={legendItem}>
-                  <div style={{ ...legendBox, borderColor: "blue", background: "#dbeafe" }} />
-                  Substitute
-                </div>
-
-                <div style={legendItem}>
-                  <div style={{ ...legendBox, borderColor: "red", background: "#fee2e2" }} />
-                  Empty
-                </div>
-              </div>
-
-              {/* Week navigation */}
-              <div style={weekNavBox}>
-                <Button variant="secondary">← Previous Week</Button>
-                <p style={weekText}>March 23 - March 27, 2026</p>
-                <Button variant="secondary">Next Week →</Button>
-              </div>
-
-              {/* Placeholder */}
-              <div style={placeholder}>
-                Schedule grid kommer her senere
-              </div>
-            </>
-          )}
+            <ScheduleGrid /> )}
 
           {activeTab === "subs" && (
             <div style={placeholder}>Vikar oversigt</div>

@@ -1,9 +1,9 @@
-namespace Vikar.Api.Models;
+    namespace Vikar.Api.Models;
 
-public enum ShiftStatus
-{
-    Open,
-    Assigned,
-    Competed,
-    Cancelled
-}
+    public enum ShiftStatus
+    {
+        Open,
+        Assigned,
+        Competed,
+        Cancelled
+    }
