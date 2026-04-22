@@ -7,12 +7,12 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:49688',
+        target: 'http://localhost:5059',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
       '/hubs': {
-        target: 'http://localhost:49688',
+        target: 'http://localhost:5059',
         changeOrigin: true,
         ws: true,
       },

@@ -1,5 +1,5 @@
-import React from "react";
-import { colors, fonts, fontSizes, spacing, radii, shadows } from "../styles/theme";
+
+import { colors, fonts, spacing, radii, shadows } from "../styles/theme";
 
 export default function SubtitutePage() {
   return (

@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from "react";
 import Button from "../components/Button";
 import Card from "../components/Card";
-import { colors, fonts, fontSizes } from "../styles/theme";
+import { fonts } from "../styles/theme";
+import { useNavigate } from "react-router-dom";
 
 type TabType = "schedule" | "subs" | "absences" | "staff" | "timesheets";
 
 export default function HomePage() {
-  const [houses, setHouses] = useState(14);
-  const [staff, setStaff] = useState(46);
-  const [subs, setSubs] = useState(6);
+  const navigate = useNavigate();
+  const [houses] = useState(14);
+  const [staff] = useState(46);
+  const [subs] = useState(6);
 
   const [activeTab, setActiveTab] = useState<TabType>("schedule");
 
@@ -32,6 +34,14 @@ export default function HomePage() {
 
           <div style={headerActions}>
             <Button variant="primary">✨ Auto-Fill Week</Button>
+
+            <Button
+              variant="secondary"
+              onClick={() => navigate("/absent-list")}
+            >
+              Absences
+            </Button>
+
             <Button variant="secondary">Logout</Button>
           </div>
         </div>
