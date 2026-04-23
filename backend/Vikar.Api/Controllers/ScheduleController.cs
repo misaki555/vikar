@@ -36,6 +36,7 @@ public class ScheduleController : ControllerBase
             .Include(h => h.Shifts.Where(s => s.Date >= monday && s.Date <= friday))
                 .ThenInclude(s => s.Assugnments)
                     .ThenInclude(a => a.Staff)
+            .Include(h => h.Notes.Where(n => n.Date >= monday && n.Date <= friday))
             .ToListAsync();
 
         // Load all absences that overlap this week
@@ -110,7 +111,14 @@ public class ScheduleController : ControllerBase
                 Norm = house.Norm,
                 IsFullyStaffed = house.StaffMembers.Count >= house.Norm,
                 Staff = staffDtos,
-                Notes = new NotesDaysDto(),
+                Notes = new NotesDaysDto
+                {
+                    Monday = house.Notes.FirstOrDefault(n => n.Date == monday)?.Note ?? "",
+                    Tuesday = house.Notes.FirstOrDefault(n => n.Date == monday.AddDays(1))?.Note ?? "",
+                    Wednesday = house.Notes.FirstOrDefault(n => n.Date == monday.AddDays(2))?.Note ?? "",
+                    Thursday = house.Notes.FirstOrDefault(n => n.Date == monday.AddDays(3))?.Note ?? "",
+                    Friday = house.Notes.FirstOrDefault(n => n.Date == monday.AddDays(4))?.Note ?? "",
+                },
                 ExtraCoverage = extraCoverage,
             };
         }).ToList();

@@ -303,6 +303,31 @@ namespace Vikar.Api.Migrations
                     b.ToTable("house", (string)null);
                 });
 
+            modelBuilder.Entity("Vikar.Api.Models.HouseNote", b =>
+                {
+                    b.Property<int>("HouseNoteId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("HouseNoteId"));
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("HouseId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("HouseNoteId");
+
+                    b.HasIndex("HouseId");
+
+                    b.ToTable("HouseNotes");
+                });
+
             modelBuilder.Entity("Vikar.Api.Models.Notification", b =>
                 {
                     b.Property<int>("NotificationId")
@@ -663,6 +688,17 @@ namespace Vikar.Api.Migrations
                     b.Navigation("Staff");
                 });
 
+            modelBuilder.Entity("Vikar.Api.Models.HouseNote", b =>
+                {
+                    b.HasOne("Vikar.Api.Models.House", "House")
+                        .WithMany("Notes")
+                        .HasForeignKey("HouseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("House");
+                });
+
             modelBuilder.Entity("Vikar.Api.Models.Notification", b =>
                 {
                     b.HasOne("Vikar.Api.Models.Staff", "Recipient")
@@ -732,6 +768,8 @@ namespace Vikar.Api.Migrations
 
             modelBuilder.Entity("Vikar.Api.Models.House", b =>
                 {
+                    b.Navigation("Notes");
+
                     b.Navigation("Shifts");
 
                     b.Navigation("StaffMembers");
