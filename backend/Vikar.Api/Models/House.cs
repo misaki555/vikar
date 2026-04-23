@@ -11,5 +11,6 @@ public class House
     public ICollection<Staff> StaffMembers { get; set; } = new List<Staff>();
     public ICollection<WorkingHour> WorkingHours { get; set; } = new List<WorkingHour>();
     public ICollection<Shift> Shifts { get; set; } = new List<Shift>();
+    public ICollection<HouseNote> Notes { get; set; } = new List<HouseNote>();
 
 }
