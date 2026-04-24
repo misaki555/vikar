@@ -29,7 +29,6 @@ public class ScheduleController : ControllerBase
         var friday = monday.AddDays(4);
         var dayNames = new[] { "monday", "tuesday", "wednesday", "thursday", "friday" };
 
-        // Load houses with staff, working hours and shifts for this week
         var houses = await _db.Houses
             .Include(h => h.StaffMembers)
             .Include(h => h.WorkingHours)
@@ -39,7 +38,6 @@ public class ScheduleController : ControllerBase
             .Include(h => h.Notes.Where(n => n.Date >= monday && n.Date <= friday))
             .ToListAsync();
 
-        // Load all absences that overlap this week
         var absences = await _db.Absences
             .Where(a => a.FirstAbsenceDate <= friday &&
                         (a.LastAbsenceDate == null || a.LastAbsenceDate >= monday))
@@ -68,7 +66,6 @@ public class ScheduleController : ControllerBase
                 }
             }).ToList();
 
-            // Build extra coverage dict (ExtraHelp shifts with no ShiftOwner in staff list)
             var extraCoverage = new Dictionary<string, List<ExtraCoverageSlotDto>>();
             for (int i = 0; i < 5; i++)
             {
@@ -100,6 +97,47 @@ public class ScheduleController : ControllerBase
                 }).ToList();
             }
 
+            // ── Staffing status ────────────────────────────────────────────────────
+            var requiredStaff = house.Norm > 0
+                ? (int)Math.Ceiling((double)house.Children / house.Norm)
+                : 0;
+
+            // Calculate status for each day and use the worst one
+            var worstStatus = "green";
+
+            for (int i = 0; i < 5; i++)
+            {
+                var date = monday.AddDays(i);
+
+                // Staff absent this day WITHOUT a substitute covering them
+                var absentWithoutSub = absences.Count(a =>
+                    house.StaffMembers.Any(s => s.StaffId == a.StaffId) &&
+                    a.FirstAbsenceDate <= date &&
+                    (a.LastAbsenceDate == null || a.LastAbsenceDate >= date) &&
+                    !house.Shifts.Any(s =>
+                        s.Date == date &&
+                        s.ShiftOwnerId == a.StaffId &&
+                        s.Assugnments.Any(ass => ass.Status != AssignmentStatus.Rejected)));
+
+                // Extra subs added via extra coverage
+                var extraSubs = house.Shifts.Count(s =>
+                    s.Date == date &&
+                    s.ShiftType == ShiftType.ExtraHelp &&
+                    s.Assugnments.Any(a => a.Status != AssignmentStatus.Rejected));
+
+                var actualStaff = (house.StaffMembers.Count - absentWithoutSub) + extraSubs;
+
+                var dayStatus = actualStaff >= requiredStaff ? "green"
+                    : actualStaff == requiredStaff - 1 ? "orange"
+                    : "red";
+
+                // Escalate to worst status
+                if (dayStatus == "red") { worstStatus = "red"; break; }
+                if (dayStatus == "orange") worstStatus = "orange";
+            }
+
+            var staffingStatus = worstStatus;
+
             return new HouseScheduleDto
             {
                 Id = house.HouseId,
@@ -109,7 +147,8 @@ public class ScheduleController : ControllerBase
                 StaffCount = house.StaffMembers.Count,
                 ChildrenCount = house.Children,
                 Norm = house.Norm,
-                IsFullyStaffed = house.StaffMembers.Count >= house.Norm,
+                RequiredStaff = requiredStaff,
+                StaffingStatus = staffingStatus,
                 Staff = staffDtos,
                 Notes = new NotesDaysDto
                 {
@@ -132,7 +171,6 @@ public class ScheduleController : ControllerBase
     }
 
     // POST /schedule/assign-substitute
-    // Assigns a substitute to an existing open shift (staff is absent)
     [HttpPost("assign-substitute")]
     [Authorize(Roles = "Admin,Supervisor")]
     public async Task<ActionResult> AssignSubstitute([FromBody] AssignSubstituteDto dto)
@@ -146,7 +184,6 @@ public class ScheduleController : ControllerBase
         var substitute = await _db.Staff.FindAsync(dto.SubstituteId);
         if (substitute == null) return NotFound("Substitute not found");
 
-        // Check sub is not already assigned that day
         var conflict = await _db.Assignments.AnyAsync(a =>
             a.StaffId == dto.SubstituteId &&
             a.Shift.Date == shift.Date &&
@@ -173,7 +210,6 @@ public class ScheduleController : ControllerBase
     }
 
     // POST /schedule/extra-coverage
-    // Creates a new ExtraHelp shift and immediately assigns the chosen substitute
     [HttpPost("extra-coverage")]
     [Authorize(Roles = "Admin,Supervisor")]
     public async Task<ActionResult> CreateExtraCoverage([FromBody] CreateExtraCoverageDto dto)
@@ -190,7 +226,6 @@ public class ScheduleController : ControllerBase
         var substitute = await _db.Staff.FindAsync(dto.SubstituteId);
         if (substitute == null) return NotFound("Substitute not found");
 
-        // Check sub not already assigned that day
         var conflict = await _db.Assignments.AnyAsync(a =>
             a.StaffId == dto.SubstituteId &&
             a.Shift.Date == date &&
@@ -201,7 +236,6 @@ public class ScheduleController : ControllerBase
         if (!TimeOnly.TryParse(dto.Start, out var start) || !TimeOnly.TryParse(dto.End, out var end))
             return BadRequest("Start/End must be HH:mm");
 
-        // Use first staff member as shift owner (or the sub themselves)
         var owner = house.StaffMembers.FirstOrDefault() ?? substitute;
 
         var shift = new Shift
@@ -218,7 +252,7 @@ public class ScheduleController : ControllerBase
         };
 
         _db.Shifts.Add(shift);
-        await _db.SaveChangesAsync(); // save to get ShiftId
+        await _db.SaveChangesAsync();
 
         var assignment = new Assignment
         {
@@ -250,13 +284,11 @@ public class ScheduleController : ControllerBase
 
         if (shift == null) return null;
 
-        // Check if staff is absent on this date
         var absence = absences.FirstOrDefault(a =>
             a.StaffId == staffId &&
             a.FirstAbsenceDate <= date &&
             (a.LastAbsenceDate == null || a.LastAbsenceDate >= date));
 
-        // Most recent non-rejected assignment
         var assignment = shift.Assugnments
             .Where(a => a.Status != AssignmentStatus.Rejected)
             .OrderByDescending(a => a.AssignmentId)

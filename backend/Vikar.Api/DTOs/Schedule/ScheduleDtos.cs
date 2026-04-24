@@ -16,7 +16,8 @@ public class HouseScheduleDto
     public int StaffCount { get; set; }
     public int ChildrenCount { get; set; }
     public int Norm { get; set; }
-    public bool IsFullyStaffed { get; set; }
+    public string StaffingStatus { get; set; } = "";
+    public int RequiredStaff { get; set; }
     public List<StaffRowDto> Staff { get; set; } = [];
     public NotesDaysDto Notes { get; set; } = new();
     public Dictionary<string, List<ExtraCoverageSlotDto>> ExtraCoverage { get; set; } = new()

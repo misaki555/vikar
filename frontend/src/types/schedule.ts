@@ -48,7 +48,8 @@ export type HouseSchedule = {
   staffCount: number;
   childrenCount: number;
   norm: number;
-  isFullyStaffed: boolean;
+  staffingStatus: "green" | "orange" | "red";
+  requiredStaff: number;
   staff: StaffRow[];
   notes: {
     monday: string; tuesday: string; wednesday: string; thursday: string; friday: string;
