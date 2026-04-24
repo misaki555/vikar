@@ -169,7 +169,7 @@ export default function ScheduleGrid() {
 
   const collapseGreen = () => {
     const all: Record<string, boolean> = {};
-    schedule!.houses.filter(h => h.isFullyStaffed).forEach(h => (all[String(h.id)] = true));
+    schedule!.houses.filter(h => h.staffingStatus === "green").forEach(h => (all[String(h.id)] = true));
     setCollapsed(prev => ({ ...prev, ...all }));
   };
 
@@ -409,9 +409,15 @@ function HouseRows({
   onOpenNote: (houseId: number, houseName: string, date: string, currentNote: string) => void;
 
 }) {
-  const bg = house.isFullyStaffed ? "#f0fdf4" : "#fff7ed";
-  const border = house.isFullyStaffed ? "#86efac" : "#fdba74";
-  const textColor = house.isFullyStaffed ? "#15803d" : "#c2410c";
+  const bg = house.staffingStatus === "green" ? "#f0fdf4"
+    : house.staffingStatus === "orange" ? "#fff7ed"
+      : "#fef2f2";
+  const border = house.staffingStatus === "green" ? "#86efac"
+    : house.staffingStatus === "orange" ? "#fdba74"
+      : "#fca5a5";
+  const textColor = house.staffingStatus === "green" ? "#15803d"
+    : house.staffingStatus === "orange" ? "#c2410c"
+      : "#991b1b";
 
 
   return (
