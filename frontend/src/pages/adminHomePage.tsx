@@ -239,7 +239,7 @@ export default function AdminHomePage() {
           </div>
         </div>
 
-        {/* STATS — three summary cards at the top, hardcoded for now */}
+        {/* STATS — three summary cards at the top*/}
         <div style={grid}>
           <Card style={statCard}>
             <p style={statTitle}>Total Bruger</p>
@@ -255,7 +255,7 @@ export default function AdminHomePage() {
           </Card>
         </div>
 
-        {/* MANAGEMENT CARD — tabbed section for users, houses, roles */}
+        {/* MANAGEMENT CARD — tabbed section for users and houses */}
         <Card>
           <h2 style={sectionTitle}>Management</h2>
 
@@ -363,21 +363,6 @@ export default function AdminHomePage() {
                 </Button>
               </div>
 
-              <div style={{ display: "flex", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>
-                <input
-                  style={{ ...input, flex: 1, minWidth: "200px" }}
-                  placeholder="Søg på husnavn eller område..."
-                  value={houseFilterText}
-                  onChange={e => setHouseFilterText(e.target.value)}
-                />
-                <select style={input} value={houseSortBy} onChange={e => setHouseSortBy(e.target.value as "name" | "area" | "children" | "norm")}>
-                  <option value="name">Sorter efter navn</option>
-                  <option value="area">Sorter efter område</option>
-                  <option value="children">Sorter efter børn</option>
-                  <option value="norm">Sorter efter normering</option>
-                </select>
-              </div>
-
               {showHouseForm && (
                 <form onSubmit={handleCreateHouse} style={houseForm2}>
                   <label style={label}>Husnavn</label>
@@ -397,6 +382,21 @@ export default function AdminHomePage() {
                   <Button variant="primary" type="submit">Gem</Button>
                 </form>
               )}
+
+              <div style={{ display: "flex", gap: "12px", marginBottom: "16px", marginTop: "24px", flexWrap: "wrap" }}>
+                <input
+                  style={{ ...input, flex: 1, minWidth: "200px" }}
+                  placeholder="Søg på husnavn eller område..."
+                  value={houseFilterText}
+                  onChange={e => setHouseFilterText(e.target.value)}
+                />
+                <select style={input} value={houseSortBy} onChange={e => setHouseSortBy(e.target.value as "name" | "area" | "children" | "norm")}>
+                  <option value="name">Sorter efter navn</option>
+                  <option value="area">Sorter efter område</option>
+                  <option value="children">Sorter efter børn</option>
+                  <option value="norm">Sorter efter normering</option>
+                </select>
+              </div>
 
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
                 <thead>
