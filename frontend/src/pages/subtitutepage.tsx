@@ -44,7 +44,9 @@ export default function SubtitutePage() {
     Meld fravær
   </button>
 
-        <button style={{
+        <button 
+         onClick={() => window.location.href = "/"}
+        style={{
           display: "flex",
           alignItems: "center",
           gap: "8px",

@@ -9,6 +9,7 @@ import AbsencePage from "./pages/absencepage";
 import AdminHomePage from "./pages/adminHomePage";
 import AbsenceRequestPage from "./pages/AbsenceRequestPage";
 import AbsenceApprovalsPage from "./pages/AbsenceApprovalsPage";
+import StaffPage from "./pages/StaffPage"; 
 
 
 
@@ -30,6 +31,7 @@ function App() {
       <Route path="/admin" element={token ? <AdminHomePage /> : <Navigate to="/" />} />
       <Route path="/absence-request" element={token ? <AbsenceRequestPage /> : <Navigate to="/" />} />
       <Route path="/absence-approvals" element={token ? <AbsenceApprovalsPage /> : <Navigate to="/" />} />
+      <Route path="/staff" element={token ? <StaffPage /> : <Navigate to="/" />} />
     </Routes>
   );
 }
