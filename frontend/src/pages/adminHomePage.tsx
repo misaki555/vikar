@@ -33,7 +33,7 @@ interface CreateHouseForm {
 }
 
 // The three tabs on the management card
-type TabType = "users" | "houses" | "roles";
+type TabType = "users" | "houses";
 
 export default function AdminHomePage() {
   const [activeTab, setActiveTab] = useState<TabType>("users");
@@ -265,8 +265,6 @@ export default function AdminHomePage() {
               onClick={() => setActiveTab("users")}>Bruger</div>
             <div style={activeTab === "houses" ? tabActive : tab}
               onClick={() => setActiveTab("houses")}>Huse</div>
-            <div style={activeTab === "roles" ? tabActive : tab}
-              onClick={() => setActiveTab("roles")}>Roller</div>
           </div>
 
           {/* USERS TAB — search, sort, table of users, edit modal */}
@@ -457,12 +455,6 @@ export default function AdminHomePage() {
             </div>
           )}
 
-          {/* ROLES TAB — not built yet */}
-          {activeTab === "roles" && (
-            <div style={placeholder}>
-              Role management kommer her
-            </div>
-          )}
         </Card>
 
       </div>
@@ -522,15 +514,6 @@ const tabs: React.CSSProperties = {
 const tab: React.CSSProperties = { padding: "8px 16px", borderRadius: "20px", cursor: "pointer" };
 const tabActive: React.CSSProperties = { ...tab, backgroundColor: "white", fontWeight: "bold" };
 
-const placeholder: React.CSSProperties = {
-  height: "200px",
-  backgroundColor: "#f3f4f6",
-  borderRadius: "10px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  color: "#9ca3af",
-};
 
 const th: React.CSSProperties = {
   padding: "10px 12px",
