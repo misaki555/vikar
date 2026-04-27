@@ -26,6 +26,23 @@ export default function SubtitutePage() {
             Your Daycare Schedule
           </p>
         </div>
+    <button
+      onClick={() => window.location.href = "/absence-request"}
+      style={{
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      background: colors.white,
+      border: `1px solid ${colors.border}`,
+      borderRadius: radii.button,
+      padding: "10px 16px",
+      cursor: "pointer",
+      boxShadow: shadows.card,
+      fontWeight: 500
+    }}
+  >
+    Meld fravær
+  </button>
 
         <button style={{
           display: "flex",

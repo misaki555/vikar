@@ -6,6 +6,7 @@ using System.Security.Claims;
 using Vikar.Api.Data;
 using Vikar.Api.Models;
 using Vikar.Api.DTOs.Absences;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Vikar.Api.Controllers;
 
@@ -138,5 +139,147 @@ public class AbsenceController : ControllerBase
             .ToList();
 
         return Ok(available);
+    }
+
+// Post absences request
+[HttpPost("request")]
+[Authorize(Roles = "Staff,Substitute")]
+public async Task<ActionResult> RequestAbsence([FromBody] CreateAbsenceRequestDto dto)
+{
+    if (!DateOnly.TryParse(dto.FirstAbsenceDate, out var firstDate))
+        return BadRequest("FirstAbsenceDate must be yyyy-MM-dd");
+
+    DateOnly lastDate = firstDate;
+
+    if (!string.IsNullOrWhiteSpace(dto.LastAbsenceDate))
+    {
+        if (!DateOnly.TryParse(dto.LastAbsenceDate, out lastDate))
+            return BadRequest("LastAbsenceDate must be yyyy-MM-dd");
+    }
+     if (lastDate < firstDate)
+        return BadRequest("LastAbsenceDate cannot be before FirstAbsenceDate");
+
+    var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+    var staff = await _db.Staff.FirstOrDefaultAsync(s => s.UserId == userId);
+    
+    if (staff == null)
+        return BadRequest("Could not identify current staff member");
+    
+    var existing = await _db.Absences.AnyAsync(a =>
+        a.StaffId == staff.StaffId &&
+        a.FirstAbsenceDate <= lastDate &&
+        (a.LastAbsenceDate == null || a.LastAbsenceDate >= firstDate) &&
+        a.Status != AbsenceStatus.Rejected);
+    
+    if (existing)
+        return Conflict("Absence request alredy exists for this period");
+
+    var absence = new Absence
+    {
+        StaffId = staff.StaffId,
+        ReceivedBy = null,
+        Reason = dto.Reason,
+        FirstAbsenceDate = firstDate,
+        LastAbsenceDate = lastDate,
+        Comment = dto.Comment,
+        Status = AbsenceStatus.Pending, 
+        CreatedAt = DateTime.UtcNow
+    };
+
+    _db.Absences.Add(absence);
+    await _db.SaveChangesAsync();
+
+    return Ok(new
+    {
+        message = "Absence request sent",
+        absenceId = absence.AbsenceId
+    });
+
+}
+//GET absences pending
+[HttpGet("pending")]
+[Authorize(Roles = "Admin,Supervisor")]
+public async Task<ActionResult> GetPendingAbsences()
+    {
+        var pending = await _db.Absences
+            .Include(a => a.Staff)
+            .Where(a => a.Status == AbsenceStatus.Pending)
+            .OrderByDescending(a => a.CreatedAt)
+            .Select(a => new
+            {
+                a.AbsenceId,
+                a.StaffId,
+                StaffName = a.Staff.FirstName + " " + a.Staff.LastName,
+                a.Reason,
+                a.FirstAbsenceDate,
+                a.LastAbsenceDate,
+                a.Comment,
+                a.Status,
+                a.CreatedAt
+            })
+            .ToListAsync();
+        return Ok(pending);
+    }
+
+//Post absence approve
+[HttpPost("{id}/approve")]
+[Authorize(Roles = "Admin,Supervisor")]
+public async Task<ActionResult> ApproveAbsence(int id)
+    {
+        var absence = await _db.Absences.FindAsync(id);
+
+        if (absence == null)
+            return NotFound("Absence not found");
+
+        if (absence.Status != AbsenceStatus.Pending)
+            return Conflict("Absence request has alredy beed reviewed");
+
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        var supervisor = await _db.Staff
+            .FirstOrDefaultAsync(s => s.UserId == userId);
+
+        if (supervisor == null)
+            return BadRequest("Could not identify supervisor");
+        
+        absence.Status = AbsenceStatus.Approved;
+        absence.ReceivedBy = supervisor.StaffId;
+        absence.ReviewedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
+
+        return Ok(new { message = "Absence approved" });
+    }
+
+//POST absence rejected
+[HttpPost("{id}/reject")]
+[Authorize(Roles = "Admin,Supervisor")]
+public async Task<ActionResult> RejectAbsence(int id)
+    {
+        var absence = await _db.Absences.FindAsync(id);
+
+        if (absence == null)
+            return NotFound("Absence not found");
+
+        if (absence.Status != AbsenceStatus.Pending)
+            return Conflict("Absence request has alredy been reviewed");
+
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+
+        var supervisor = await _db.Staff
+            .FirstOrDefaultAsync(s => s.UserId == userId);
+
+        if (supervisor == null)
+            return BadRequest("Could not identify supervisor");
+
+        absence.Status = AbsenceStatus.Rejected;
+        absence.ReceivedBy = supervisor.StaffId;
+        absence.ReviewedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
+
+        return Ok(new { message = "Absence rejected"});
     }
 }

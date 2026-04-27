@@ -7,6 +7,8 @@ import OpretBruger from "./pages/opretBruger";
 import SubtitutePage from "./pages/subtitutepage";
 import AbsencePage from "./pages/absencepage";
 import AdminHomePage from "./pages/adminHomePage";
+import AbsenceRequestPage from "./pages/AbsenceRequestPage";
+import AbsenceApprovalsPage from "./pages/AbsenceApprovalsPage";
 
 
 
@@ -26,6 +28,8 @@ function App() {
       <Route path="/absent-list" element={token ? <AbsencePage /> : <Navigate to="/" />} />
       <Route path="/admin-home" element={token ? <AdminHomePage /> : <Navigate to="/" />} />
       <Route path="/admin" element={token ? <AdminHomePage /> : <Navigate to="/" />} />
+      <Route path="/absence-request" element={token ? <AbsenceRequestPage /> : <Navigate to="/" />} />
+      <Route path="/absence-approvals" element={token ? <AbsenceApprovalsPage /> : <Navigate to="/" />} />
     </Routes>
   );
 }

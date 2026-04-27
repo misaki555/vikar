@@ -78,6 +78,7 @@ export default function AbsencePage() {
     const [loading, setLoading] = useState(true);
     const [filterReason, setFilterReason] = useState<FilterType>("all");
     const [search, setSearch] = useState("");
+    const [pendingAbsenceCount, setPendingAbsenceCount] = useState(0);
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -90,6 +91,13 @@ export default function AbsencePage() {
                 setLoading(false);
             })
             .catch(() => setLoading(false));
+        
+        fetch("/api/absences/pending", {
+            headers: { Authorization: `Bearer ${token}`},
+        })
+            .then((r) => (r.ok ? r.json() : []))
+            .then((data) => setPendingAbsenceCount(data.length))
+            .catch(() => setPendingAbsenceCount(0));
     }, []);
 
     const filtered = absences.filter((a) => {
@@ -113,6 +121,18 @@ export default function AbsencePage() {
                         <p style={subtitle}>Oversigt over fraværende pædagoger</p>
                     </div>
                     <div style={headerActions}>
+                        <Button variant="secondary" onClick={() => window.location.href = "/absence-approvals"}>
+                            <span style={{ position: "relative", display: "inline-block"}}>
+                                Godkendelser
+
+                                {pendingAbsenceCount > 0 && (
+                                    <span style={badge}>
+                                        {pendingAbsenceCount}
+                                        </span>
+                                )}
+                            </span>
+                            
+                        </Button>
                         <Button variant="primary">+ Registrér fravær</Button>
                         <Button variant="secondary" onClick={() => window.location.href = "/home"}>
                             ← Tilbage
@@ -485,4 +505,20 @@ const commentText: React.CSSProperties = {
 
 const noComment: React.CSSProperties = {
     color: "#d1d5db",
+};
+const badge: React.CSSProperties = {
+    position: "absolute",
+    top: "-12px",
+    right: "-18px",
+    minWidth: "18px",
+    height: "18px",
+    padding: "0 5px",
+    borderRadius: "999px",
+    backgroundColor: "#ef4444",
+    color: "white",
+    fontSize: "11px",
+    fontWeight: 700,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
 };
