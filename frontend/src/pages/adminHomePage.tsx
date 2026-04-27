@@ -39,7 +39,7 @@ export default function AdminHomePage() {
   const [activeTab, setActiveTab] = useState<TabType>("users");
   const navigate = useNavigate();
 
-  // --- User list state ---
+  // User list state
   const [users, setUsers] = useState<UserItem[]>([]);
   const [houses, setHouses] = useState<HouseItem[]>([]);
   const [filterText, setFilterText] = useState("");         // what admin types in the search box
@@ -123,7 +123,23 @@ export default function AdminHomePage() {
       return nameA.localeCompare(nameB);
     });
 
-  // --- House edit state ---
+  // House filter/sort 
+  const [houseFilterText, setHouseFilterText] = useState("");
+  const [houseSortBy, setHouseSortBy] = useState<"name" | "area" | "children" | "norm">("name");
+
+  const filteredHouses = [...houses]
+    .filter(h =>
+      h.houseName.toLowerCase().includes(houseFilterText.toLowerCase()) ||
+      (h.area ?? "").toLowerCase().includes(houseFilterText.toLowerCase())
+    )
+    .sort((a, b) => {
+      if (houseSortBy === "area") return (a.area ?? "").localeCompare(b.area ?? "");
+      if (houseSortBy === "children") return (a.children ?? 0) - (b.children ?? 0);
+      if (houseSortBy === "norm") return (a.norm ?? 0) - (b.norm ?? 0);
+      return a.houseName.localeCompare(b.houseName);
+    });
+
+  // House edit
   const [editHouse, setEditHouse] = useState<HouseItem | null>(null);
   const [editHouseForm, setEditHouseForm] = useState({ houseName: "", area: "", children: "", norm: "" });
 
@@ -163,7 +179,7 @@ export default function AdminHomePage() {
     fetchHouses();
   };
 
-  // --- House create form state ---
+  // House create form
   const [showHouseForm, setShowHouseForm] = useState(false);
   const [houseForm, setHouseForm] = useState<CreateHouseForm>({ houseName: "", area: "", children: "", norm: "" });
   const [houseError, setHouseError] = useState("");
@@ -341,7 +357,19 @@ export default function AdminHomePage() {
           {activeTab === "houses" && (
             <div style={{ padding: "8px" }}>
 
-              <div style={{ marginBottom: "16px" }}>
+              <div style={{ display: "flex", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>
+                <input
+                  style={{ ...input, flex: 1, minWidth: "200px" }}
+                  placeholder="Søg på husnavn eller område..."
+                  value={houseFilterText}
+                  onChange={e => setHouseFilterText(e.target.value)}
+                />
+                <select style={input} value={houseSortBy} onChange={e => setHouseSortBy(e.target.value as "name" | "area" | "children" | "norm")}>
+                  <option value="name">Sorter efter navn</option>
+                  <option value="area">Sorter efter område</option>
+                  <option value="children">Sorter efter børn</option>
+                  <option value="norm">Sorter efter normering</option>
+                </select>
                 <Button variant="primary" onClick={() => setShowHouseForm(!showHouseForm)}>
                   {showHouseForm ? "Annuller" : "Opret hus"}
                 </Button>
@@ -378,7 +406,7 @@ export default function AdminHomePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {houses.map(h => (
+                  {filteredHouses.map(h => (
                     <tr key={h.houseId} style={{ borderBottom: "1px solid #e5e7eb" }}>
                       <td style={td}>{h.houseName}</td>
                       <td style={td}>{h.area ?? "—"}</td>
