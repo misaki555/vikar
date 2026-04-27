@@ -16,10 +16,12 @@ interface UserItem {
   houseName?: string;
 }
 
-// What a house looks like — used in the dropdown when assigning a house to a user
 interface HouseItem {
   houseId: number;
   houseName: string;
+  area?: string;
+  children?: number;
+  norm?: number;
 }
 
 // Fields for the "create house" form
@@ -106,17 +108,62 @@ export default function AdminHomePage() {
   };
 
   // Filter by name or email, then sort by chosen column
-  const filteredUsers = users
+  const filteredUsers = [...users]
     .filter(u =>
       u.email.toLowerCase().includes(filterText.toLowerCase()) ||
       (u.firstName + " " + u.lastName).toLowerCase().includes(filterText.toLowerCase())
     )
     .sort((a, b) => {
-      if (sortBy === "role") return a.role.localeCompare(b.role);
-      return (a.firstName ?? "").localeCompare(b.firstName ?? "");
+      if (sortBy === "role") {
+        const roleOrder = a.role.localeCompare(b.role);
+        return roleOrder !== 0 ? roleOrder : a.email.localeCompare(b.email);
+      }
+      const nameA = ((a.firstName ?? "") + " " + (a.lastName ?? "")).trim() || a.email;
+      const nameB = ((b.firstName ?? "") + " " + (b.lastName ?? "")).trim() || b.email;
+      return nameA.localeCompare(nameB);
     });
 
-  // --- House form state ---
+  // --- House edit state ---
+  const [editHouse, setEditHouse] = useState<HouseItem | null>(null);
+  const [editHouseForm, setEditHouseForm] = useState({ houseName: "", area: "", children: "", norm: "" });
+
+  const openEditHouse = (house: HouseItem) => {
+    setEditHouse(house);
+    setEditHouseForm({
+      houseName: house.houseName,
+      area: house.area ?? "",
+      children: house.children?.toString() ?? "",
+      norm: house.norm?.toString() ?? "",
+    });
+  };
+
+  const handleUpdateHouse = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editHouse) return;
+    await fetch(`/api/houses/${editHouse.houseId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        houseName: editHouseForm.houseName,
+        area: editHouseForm.area,
+        children: Number(editHouseForm.children),
+        norm: Number(editHouseForm.norm),
+      }),
+    });
+    setEditHouse(null);
+    fetchHouses();
+  };
+
+  const handleDeleteHouse = async (id: number) => {
+    if (!confirm("Er du sikker på du vil slette dette hus?")) return;
+    await fetch(`/api/houses/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    fetchHouses();
+  };
+
+  // --- House create form state ---
   const [showHouseForm, setShowHouseForm] = useState(false);
   const [houseForm, setHouseForm] = useState<CreateHouseForm>({ houseName: "", area: "", children: "", norm: "" });
   const [houseError, setHouseError] = useState("");
@@ -290,53 +337,89 @@ export default function AdminHomePage() {
             </div>
           )}
 
-          {/* HOUSES TAB — toggle form to create a new house */}
+          {/* HOUSES TAB */}
           {activeTab === "houses" && (
-            <div style={{ padding: "16px" }}>
-              <Button variant="primary" onClick={() => setShowHouseForm(!showHouseForm)}>
-                Opret hus
-              </Button>
+            <div style={{ padding: "8px" }}>
+
+              <div style={{ marginBottom: "16px" }}>
+                <Button variant="primary" onClick={() => setShowHouseForm(!showHouseForm)}>
+                  {showHouseForm ? "Annuller" : "Opret hus"}
+                </Button>
+              </div>
 
               {showHouseForm && (
                 <form onSubmit={handleCreateHouse} style={houseForm2}>
                   <label style={label}>Husnavn</label>
-                  <input
-                    style={input}
-                    placeholder="Husnavn"
-                    value={houseForm.houseName}
-                    onChange={e => setHouseForm({ ...houseForm, houseName: e.target.value })}
-                    required
-                  />
+                  <input style={input} placeholder="Husnavn" value={houseForm.houseName}
+                    onChange={e => setHouseForm({ ...houseForm, houseName: e.target.value })} required />
                   <label style={label}>By område</label>
-                  <input
-                    style={input}
-                    placeholder="By område"
-                    value={houseForm.area}
-                    onChange={e => setHouseForm({ ...houseForm, area: e.target.value })}
-                    required
-                  />
+                  <input style={input} placeholder="By område" value={houseForm.area}
+                    onChange={e => setHouseForm({ ...houseForm, area: e.target.value })} required />
                   <label style={label}>Antal Børn</label>
-                  <input
-                    style={input}
-                    type="number"
-                    placeholder="Antal Børn"
-                    value={houseForm.children}
-                    onChange={e => setHouseForm({ ...houseForm, children: e.target.value })}
-                    required
-                  />
+                  <input style={input} type="number" placeholder="Antal Børn" value={houseForm.children}
+                    onChange={e => setHouseForm({ ...houseForm, children: e.target.value })} required />
                   <label style={label}>Normering</label>
-                  <input
-                    style={input}
-                    type="number"
-                    placeholder="Normering"
-                    value={houseForm.norm}
-                    onChange={e => setHouseForm({ ...houseForm, norm: e.target.value })}
-                    required
-                  />
+                  <input style={input} type="number" placeholder="Normering" value={houseForm.norm}
+                    onChange={e => setHouseForm({ ...houseForm, norm: e.target.value })} required />
                   {houseError && <p style={{ color: "red", fontSize: "14px" }}>{houseError}</p>}
                   {houseSuccess && <p style={{ color: "green", fontSize: "14px" }}>{houseSuccess}</p>}
                   <Button variant="primary" type="submit">Gem</Button>
                 </form>
+              )}
+
+              <table style={{ width: "100%", borderCollapse: "collapse", marginTop: showHouseForm ? "24px" : "0" }}>
+                <thead>
+                  <tr style={{ backgroundColor: "#f3f4f6", textAlign: "left" }}>
+                    <th style={th}>Husnavn</th>
+                    <th style={th}>Område</th>
+                    <th style={th}>Børn</th>
+                    <th style={th}>Normering</th>
+                    <th style={th}></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {houses.map(h => (
+                    <tr key={h.houseId} style={{ borderBottom: "1px solid #e5e7eb" }}>
+                      <td style={td}>{h.houseName}</td>
+                      <td style={td}>{h.area ?? "—"}</td>
+                      <td style={td}>{h.children ?? "—"}</td>
+                      <td style={td}>{h.norm ?? "—"}</td>
+                      <td style={td}>
+                        <button style={editBtn} onClick={() => openEditHouse(h)}>Rediger</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              {editHouse && (
+                <div style={modalOverlay}>
+                  <div style={modalBox}>
+                    <h3 style={{ marginBottom: "16px" }}>Rediger hus</h3>
+                    <form onSubmit={handleUpdateHouse} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                      <label style={label}>Husnavn</label>
+                      <input style={input} value={editHouseForm.houseName}
+                        onChange={e => setEditHouseForm({ ...editHouseForm, houseName: e.target.value })} required />
+                      <label style={label}>Område</label>
+                      <input style={input} value={editHouseForm.area}
+                        onChange={e => setEditHouseForm({ ...editHouseForm, area: e.target.value })} />
+                      <label style={label}>Antal Børn</label>
+                      <input style={input} type="number" value={editHouseForm.children}
+                        onChange={e => setEditHouseForm({ ...editHouseForm, children: e.target.value })} />
+                      <label style={label}>Normering</label>
+                      <input style={input} type="number" value={editHouseForm.norm}
+                        onChange={e => setEditHouseForm({ ...editHouseForm, norm: e.target.value })} />
+                      <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
+                        <Button variant="primary" type="submit">Gem</Button>
+                        <Button variant="secondary" onClick={() => setEditHouse(null)}>Annuller</Button>
+                        <button style={deleteBtn} type="button"
+                          onClick={() => { handleDeleteHouse(editHouse.houseId); setEditHouse(null); }}>
+                          Slet hus
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
               )}
             </div>
           )}
