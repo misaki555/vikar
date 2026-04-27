@@ -25,6 +25,7 @@ export default function FrontPage() {
     const data = await response.json();
     localStorage.setItem("token", data.token);
     localStorage.setItem("role", data.role);
+    localStorage.setItem("email", data.email);
     
     // Redirect based on role
     if (data.role === "Admin") {

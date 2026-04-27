@@ -48,6 +48,8 @@ export default function AdminHomePage() {
   const [editForm, setEditForm] = useState({ firstName: "", lastName: "", houseId: "" });
 
   const token = localStorage.getItem("token");
+  const email = localStorage.getItem("email") ?? "";
+  const displayName = email.split("@")[0];
 
   const fetchUsers = async () => {
     const res = await fetch("/api/users", { headers: { Authorization: `Bearer ${token}` } });
@@ -228,7 +230,7 @@ export default function AdminHomePage() {
         <div style={header}>
           <div>
             <h1 style={title}>Admin Dashboard</h1>
-            <p style={subtitle}>Manage users, houses and roles</p>
+            <p style={subtitle}>Hej {displayName}, velkommen til admin dashboardet!</p>
           </div>
           <div style={headerActions}>
             <Button variant="secondary" onClick={() => {
