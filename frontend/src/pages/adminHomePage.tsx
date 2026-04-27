@@ -262,7 +262,7 @@ export default function AdminHomePage() {
           {/* Tab switcher */}
           <div style={tabs}>
             <div style={activeTab === "users" ? tabActive : tab}
-               onClick={() => setActiveTab("users")}>Bruger</div>
+              onClick={() => setActiveTab("users")}>Bruger</div>
             <div style={activeTab === "houses" ? tabActive : tab}
               onClick={() => setActiveTab("houses")}>Huse</div>
             <div style={activeTab === "roles" ? tabActive : tab}
@@ -273,7 +273,10 @@ export default function AdminHomePage() {
           {activeTab === "users" && (
             <div style={{ padding: "8px" }}>
 
-              {/* Search box + sort dropdown + create button */}
+              <div style={{ marginBottom: "12px", textAlign: "left" }}>
+                <Button variant="primary" onClick={() => navigate("/opret-bruger")}>Opret bruger</Button>
+              </div>
+
               <div style={{ display: "flex", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>
                 <input
                   style={{ ...input, flex: 1, minWidth: "200px" }}
@@ -285,7 +288,6 @@ export default function AdminHomePage() {
                   <option value="name">Sorter efter navn</option>
                   <option value="role">Sorter efter rolle</option>
                 </select>
-                <Button variant="primary" onClick={() => navigate("/opret-bruger")}>Opret bruger</Button>
               </div>
 
               {/* User table */}
@@ -357,6 +359,12 @@ export default function AdminHomePage() {
           {activeTab === "houses" && (
             <div style={{ padding: "8px" }}>
 
+              <div style={{ marginBottom: "12px", textAlign: "left" }}>
+                <Button variant="primary" onClick={() => setShowHouseForm(!showHouseForm)}>
+                  {showHouseForm ? "Annuller" : "Opret hus"}
+                </Button>
+              </div>
+
               <div style={{ display: "flex", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>
                 <input
                   style={{ ...input, flex: 1, minWidth: "200px" }}
@@ -370,9 +378,6 @@ export default function AdminHomePage() {
                   <option value="children">Sorter efter børn</option>
                   <option value="norm">Sorter efter normering</option>
                 </select>
-                <Button variant="primary" onClick={() => setShowHouseForm(!showHouseForm)}>
-                  {showHouseForm ? "Annuller" : "Opret hus"}
-                </Button>
               </div>
 
               {showHouseForm && (
@@ -395,7 +400,7 @@ export default function AdminHomePage() {
                 </form>
               )}
 
-              <table style={{ width: "100%", borderCollapse: "collapse", marginTop: showHouseForm ? "24px" : "0" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
                 <thead>
                   <tr style={{ backgroundColor: "#f3f4f6", textAlign: "left" }}>
                     <th style={th}>Husnavn</th>
