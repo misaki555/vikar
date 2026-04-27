@@ -47,26 +47,26 @@ export default function AdminHomePage() {
 
   const token = localStorage.getItem("token");
 
-  // Reload the user list from the backend (called after save or delete)
   const fetchUsers = async () => {
-    const res = await fetch("/api/users", {
-      headers: { Authorization: `Bearer ${token}` }
-    });
+    const res = await fetch("/api/users", { headers: { Authorization: `Bearer ${token}` } });
     if (res.ok) setUsers(await res.json());
+  };
+
+  const fetchHouses = async () => {
+    const res = await fetch("/api/houses", { headers: { Authorization: `Bearer ${token}` } });
+    if (res.ok) setHouses(await res.json());
   };
 
   // Fetch users when the "Bruger" tab is opened, and always fetch houses
   // (houses are needed for the edit modal dropdown, regardless of active tab)
   useEffect(() => {
-    if (activeTab === "users") {
-      fetch("/api/users", { headers: { Authorization: `Bearer ${token}` } })
-        .then(r => r.ok ? r.json() : [])
-        .then(setUsers);
-    }
+    fetch("/api/users", { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.ok ? r.json() : [])
+      .then(setUsers);
     fetch("/api/houses", { headers: { Authorization: `Bearer ${token}` } })
       .then(r => r.ok ? r.json() : [])
       .then(setHouses);
-  }, [activeTab, token]);
+  }, [token]);
 
   // Open the edit modal and pre-fill the form with the user's current values
   const openEdit = (user: UserItem) => {
@@ -150,7 +150,8 @@ export default function AdminHomePage() {
       }
 
       setHouseSuccess("House created!");
-      setHouseForm({ houseName: "", area: "", children: "", norm: "" }); // reset form
+      setHouseForm({ houseName: "", area: "", children: "", norm: "" });
+      fetchHouses();
     } catch {
       setHouseError("Could not connect to server");
     }
@@ -179,15 +180,15 @@ export default function AdminHomePage() {
         <div style={grid}>
           <Card style={statCard}>
             <p style={statTitle}>Total Bruger</p>
-            <p style={statNumber}>0</p>
+            <p style={statNumber}>{users.length + 1}</p>
           </Card>
           <Card style={statCard}>
             <p style={statTitle}>Huse</p>
-            <p style={statNumber}>0</p>
+            <p style={statNumber}>{houses.length}</p>
           </Card>
           <Card style={statCard}>
             <p style={statTitle}>Aktive Vikarer</p>
-            <p style={statNumber}>0</p>
+            <p style={statNumber}>{users.filter(u => u.role === "Substitute" && u.isActive).length}</p>
           </Card>
         </div>
 
