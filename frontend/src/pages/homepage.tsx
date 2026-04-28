@@ -59,7 +59,10 @@ export default function HomePage() {
               
             </Button>
 
-            <Button variant="secondary">Logout</Button>
+            <Button 
+            onClick={() => window.location.href = "/"}
+            variant="secondary">Logout
+            </Button>
           </div>
         </div>
 

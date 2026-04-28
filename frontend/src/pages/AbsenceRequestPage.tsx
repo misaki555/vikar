@@ -7,43 +7,14 @@ export default function AbsenceRequestPage() {
   const [lastAbsenceDate, setLastAbsenceDate] = useState("");
   const [comment, setComment] = useState("");
 
-  const buttonStyle = {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    background: colors.white,
-    border: `1px solid ${colors.border}`,
-    borderRadius: radii.button,
-    padding: "10px 16px",
-    cursor: "pointer",
-    boxShadow: shadows.card,
-    fontWeight: 500,
-  };
-
-  const inputStyle = {
-    width: "100%",
-    padding: "10px 12px",
-    borderRadius: radii.button,
-    border: `1px solid ${colors.border}`,
-    fontFamily: fonts.base,
-    fontSize: "14px",
-    boxSizing: "border-box" as const,
-  };
-
-  const labelStyle = {
-    fontWeight: 500,
-    color: colors.textDark,
-    marginBottom: "6px",
-  };
-
-  const fieldStyle = {
-    display: "flex",
-    flexDirection: "column" as const,
-    marginBottom: "18px",
-  };
+  const [message, setMessage] = useState<string | null>(null);
+  const [messageType, setMessageType] = useState<"success" | "error" | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    setMessage(null);
+    setMessageType(null);
 
     const token = localStorage.getItem("token");
 
@@ -63,11 +34,13 @@ export default function AbsenceRequestPage() {
 
     if (!response.ok) {
       const error = await response.text();
-      alert(error);
+      setMessage(error || "Der opstod en fejl. Prøv igen.");
+      setMessageType("error");
       return;
     }
 
-    alert("Fraværsanmodning er sendt til supervisor");
+    setMessage("Din fraværsanmodning er sendt til supervisor.");
+    setMessageType("success");
 
     setReason("Sick");
     setFirstAbsenceDate("");
@@ -76,24 +49,8 @@ export default function AbsenceRequestPage() {
   };
 
   return (
-    <div
-      style={{
-        background: colors.primaryLight,
-        width: "100vw",
-        minHeight: "100vh",
-        fontFamily: fonts.base,
-        overflowX: "hidden",
-      }}
-    >
-      {/* HEADER */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "20px 40px",
-        }}
-      >
+    <div style={page}>
+      <div style={header}>
         <div>
           <h1 style={{ color: colors.textDark }}>Meld fravær</h1>
           <p style={{ color: colors.textMid }}>
@@ -106,20 +63,29 @@ export default function AbsenceRequestPage() {
         </button>
       </div>
 
-      {/* MAIN CARD */}
-      <div
-        style={{
-          margin: "40px",
-          background: colors.white,
-          borderRadius: radii.card,
-          padding: spacing.cardPadding,
-          boxShadow: shadows.card,
-          maxWidth: "700px",
-        }}
-      >
+      <div style={card}>
         <h2 style={{ color: colors.textDark, marginBottom: "24px" }}>
           Fraværsanmodning
         </h2>
+
+        {message && (
+          <div
+            style={{
+              ...messageBox,
+              ...(messageType === "success" ? successBox : errorBox),
+            }}
+          >
+            <span>{message}</span>
+
+            <button
+              type="button"
+              onClick={() => setMessage(null)}
+              style={closeButton}
+            >
+              ×
+            </button>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div style={fieldStyle}>
@@ -190,3 +156,94 @@ export default function AbsenceRequestPage() {
     </div>
   );
 }
+
+const page: React.CSSProperties = {
+  background: colors.primaryLight,
+  width: "100vw",
+  minHeight: "100vh",
+  fontFamily: fonts.base,
+  overflowX: "hidden",
+};
+
+const header: React.CSSProperties = {
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  padding: "20px 40px",
+};
+
+const card: React.CSSProperties = {
+  margin: "40px",
+  background: colors.white,
+  borderRadius: radii.card,
+  padding: spacing.cardPadding,
+  boxShadow: shadows.card,
+  maxWidth: "700px",
+};
+
+const buttonStyle: React.CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: "8px",
+  background: colors.white,
+  border: `1px solid ${colors.border}`,
+  borderRadius: radii.button,
+  padding: "10px 16px",
+  cursor: "pointer",
+  boxShadow: shadows.card,
+  fontWeight: 500,
+};
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  borderRadius: radii.button,
+  border: `1px solid ${colors.border}`,
+  fontFamily: fonts.base,
+  fontSize: "14px",
+  boxSizing: "border-box",
+};
+
+const labelStyle: React.CSSProperties = {
+  fontWeight: 500,
+  color: colors.textDark,
+  marginBottom: "6px",
+};
+
+const fieldStyle: React.CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  marginBottom: "18px",
+};
+
+const messageBox: React.CSSProperties = {
+  marginBottom: "20px",
+  padding: "14px 18px",
+  borderRadius: radii.card,
+  boxShadow: shadows.card,
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  fontWeight: 600,
+};
+
+const successBox: React.CSSProperties = {
+  background: "#dcfce7",
+  color: "#166534",
+  border: "1px solid #86efac",
+};
+
+const errorBox: React.CSSProperties = {
+  background: "#fee2e2",
+  color: "#991b1b",
+  border: "1px solid #fca5a5",
+};
+
+const closeButton: React.CSSProperties = {
+  border: "none",
+  background: "transparent",
+  fontSize: "22px",
+  cursor: "pointer",
+  color: "inherit",
+  fontWeight: 700,
+};
