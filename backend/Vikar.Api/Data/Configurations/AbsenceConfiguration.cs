@@ -22,7 +22,24 @@ public class AbsenceConfiguration : IEntityTypeConfiguration<Absence>
             .HasColumnName("received_by");
         
         builder.Property(a => a.Reason)
-            .HasColumnName("reason");
+            .HasColumnName("reason")
+            .HasConversion<string>()
+            .HasMaxLength(30)
+            .IsRequired();
+
+        builder.Property(a => a.Status)
+            .HasColumnName("status")
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .IsRequired();
+
+        builder.Property(a => a.CreatedAt)
+            .HasColumnName("created_at")
+            .IsRequired();
+        
+        builder.Property(a => a.ReviewedAt)
+            .HasColumnName("reviewed_at");
+
         
         builder.Property(a => a.FirstAbsenceDate)
             .HasColumnName("first_absence_date");

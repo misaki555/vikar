@@ -168,6 +168,10 @@ namespace Vikar.Api.Migrations
                         .HasColumnType("text")
                         .HasColumnName("comment");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
                     b.Property<DateOnly>("FirstAbsenceDate")
                         .HasColumnType("date")
                         .HasColumnName("first_absence_date");
@@ -176,17 +180,29 @@ namespace Vikar.Api.Migrations
                         .HasColumnType("date")
                         .HasColumnName("last_absence_date");
 
-                    b.Property<int>("Reason")
-                        .HasColumnType("integer")
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
                         .HasColumnName("reason");
 
-                    b.Property<int>("ReceivedBy")
+                    b.Property<int?>("ReceivedBy")
                         .HasColumnType("integer")
                         .HasColumnName("received_by");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
 
                     b.Property<int>("StaffId")
                         .HasColumnType("integer")
                         .HasColumnName("staff_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
 
                     b.HasKey("AbsenceId");
 
@@ -301,6 +317,31 @@ namespace Vikar.Api.Migrations
                     b.HasKey("HouseId");
 
                     b.ToTable("house", (string)null);
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.HouseNote", b =>
+                {
+                    b.Property<int>("HouseNoteId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("HouseNoteId"));
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("HouseId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("HouseNoteId");
+
+                    b.HasIndex("HouseId");
+
+                    b.ToTable("HouseNotes");
                 });
 
             modelBuilder.Entity("Vikar.Api.Models.Notification", b =>
@@ -619,8 +660,7 @@ namespace Vikar.Api.Migrations
                     b.HasOne("Vikar.Api.Models.Staff", "ReceivedByStaff")
                         .WithMany()
                         .HasForeignKey("ReceivedBy")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Vikar.Api.Models.Staff", "Staff")
                         .WithMany("Absences")
@@ -661,6 +701,17 @@ namespace Vikar.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Staff");
+                });
+
+            modelBuilder.Entity("Vikar.Api.Models.HouseNote", b =>
+                {
+                    b.HasOne("Vikar.Api.Models.House", "House")
+                        .WithMany("Notes")
+                        .HasForeignKey("HouseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("House");
                 });
 
             modelBuilder.Entity("Vikar.Api.Models.Notification", b =>
@@ -732,6 +783,8 @@ namespace Vikar.Api.Migrations
 
             modelBuilder.Entity("Vikar.Api.Models.House", b =>
                 {
+                    b.Navigation("Notes");
+
                     b.Navigation("Shifts");
 
                     b.Navigation("StaffMembers");

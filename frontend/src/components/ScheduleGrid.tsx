@@ -47,6 +47,13 @@ type SubPickerState = {
   date: string;
 } | null;
 
+type NoteModalState = {
+  houseId: number;
+  houseName: string;
+  date: string;
+  currentNote: string;
+} | null;
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function ScheduleGrid() {
@@ -54,7 +61,28 @@ export default function ScheduleGrid() {
   const [schedule, setSchedule] = useState<WeekSchedule | null>(null);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(false);
+  const [noteModal, setNoteModal] = useState<NoteModalState>(null);
+  const [noteText, setNoteText] = useState("");
 
+  const openNoteModal = (houseId: number, houseName: string, date: string, currentNote: string) => {
+    setNoteText(currentNote);
+    setNoteModal({ houseId, houseName, date, currentNote });
+  };
+
+  const handleSaveNote = async () => {
+    if (!noteModal) return;
+    try {
+      await api.post("/notes", {
+        houseId: noteModal.houseId,
+        date: noteModal.date,
+        note: noteText,
+      });
+      setNoteModal(null);
+      fetchSchedule(currentWeekStart);
+    } catch {
+      alert("Kunne ikke gemme note");
+    }
+  };
 
   const handleRemoveAbsence = async (absenceId: number) => {
     try {
@@ -141,7 +169,7 @@ export default function ScheduleGrid() {
 
   const collapseGreen = () => {
     const all: Record<string, boolean> = {};
-    schedule!.houses.filter(h => h.isFullyStaffed).forEach(h => (all[String(h.id)] = true));
+    schedule!.houses.filter(h => h.staffingStatus === "green").forEach(h => (all[String(h.id)] = true));
     setCollapsed(prev => ({ ...prev, ...all }));
   };
 
@@ -254,6 +282,7 @@ export default function ScheduleGrid() {
             onOpenSubPicker={openSubPicker}
             onRemoveExtraCoverage={handleRemoveExtraCoverage}
             onRemoveAbsence={handleRemoveAbsence}
+            onOpenNote={openNoteModal}
           />
         ))}
       </div>
@@ -318,6 +347,48 @@ export default function ScheduleGrid() {
         </div>
       )}
 
+      {noteModal && (
+        <div style={overlay}>
+          <div style={modal}>
+            <button style={modalClose} onClick={() => setNoteModal(null)}>✕</button>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
+              <span style={{ fontSize: "20px" }}>🗒️</span>
+              <h3 style={modalTitle}>Rediger note</h3>
+            </div>
+            <p style={{ ...modalSub, marginBottom: "4px" }}><strong>{noteModal.houseName}</strong></p>
+            <p style={modalSub}>
+              {new Date(noteModal.date + "T00:00:00").toLocaleDateString("da-DK", {
+                weekday: "long", day: "numeric", month: "long", year: "numeric"
+              })}
+            </p>
+            <p style={{ ...modalSub, marginBottom: "16px" }}>Rediger din note her.</p>
+
+            <label style={{ fontSize: "13px", fontWeight: "bold", color: colors.textDark, display: "block", marginBottom: "6px" }}>
+              Note
+            </label>
+            <textarea
+              style={{ ...textArea, borderColor: "#f97316", outline: "none" }}
+              placeholder="Skriv en note..."
+              value={noteText}
+              onChange={e => setNoteText(e.target.value)}
+              autoFocus
+            />
+
+            <div style={{ display: "flex", gap: "10px" }}>
+              <button
+                style={{ ...primaryBtn, backgroundColor: colors.white, color: colors.textDark, border: `1px solid ${colors.border}` }}
+                onClick={() => setNoteModal(null)}
+              >
+                Annuller
+              </button>
+              <button style={{ ...primaryBtn, backgroundColor: "#f97316" }} onClick={handleSaveNote}>
+                Gem note
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
@@ -325,7 +396,7 @@ export default function ScheduleGrid() {
 // ─── House rows ───────────────────────────────────────────────────────────────
 
 function HouseRows({
-  house, weekStart, collapsed, onToggle, onMarkAbsent, onOpenSubPicker, onRemoveExtraCoverage, onRemoveAbsence,
+  house, weekStart, collapsed, onToggle, onMarkAbsent, onOpenSubPicker, onRemoveExtraCoverage, onRemoveAbsence, onOpenNote,
 }: {
   house: HouseSchedule;
   weekStart: string;
@@ -334,11 +405,19 @@ function HouseRows({
   onMarkAbsent: (staffId: number, shiftId: number, date: string, staffName: string, houseName: string) => void;
     onOpenSubPicker: (shiftId: number | null, houseId: number | null, date: string) => void;
   onRemoveExtraCoverage: (shiftId: number) => void;
-  onRemoveAbsence: (absenceId: number) => void;
+    onRemoveAbsence: (absenceId: number) => void;
+  onOpenNote: (houseId: number, houseName: string, date: string, currentNote: string) => void;
+
 }) {
-  const bg = house.isFullyStaffed ? "#f0fdf4" : "#fff7ed";
-  const border = house.isFullyStaffed ? "#86efac" : "#fdba74";
-  const textColor = house.isFullyStaffed ? "#15803d" : "#c2410c";
+  const bg = house.staffingStatus === "green" ? "#f0fdf4"
+    : house.staffingStatus === "orange" ? "#fff7ed"
+      : "#fef2f2";
+  const border = house.staffingStatus === "green" ? "#86efac"
+    : house.staffingStatus === "orange" ? "#fdba74"
+      : "#fca5a5";
+  const textColor = house.staffingStatus === "green" ? "#15803d"
+    : house.staffingStatus === "orange" ? "#c2410c"
+      : "#991b1b";
 
 
   return (
@@ -357,11 +436,28 @@ function HouseRows({
         <>
           {/* Notes row */}
           <div style={rowLabel}>Noter</div>
-          {DAYS.map(day => (
-            <div key={day} style={noteCell}>
-              {house.notes[day] || <span style={{ color: "#d1d5db" }}>-</span>}
-            </div>
-          ))}
+          {DAYS.map((day, i) => {
+            const date = dayNameToDate(weekStart, i);
+            const note = house.notes[day];
+            return (
+              <div
+                key={day}
+                style={{
+                  ...noteCell,
+                  backgroundColor: note ? "#fefce8" : colors.white,
+                  cursor: "pointer",
+                  borderBottom: note ? "1px solid #fde68a" : `1px solid ${colors.border}`,
+                }}
+                title="Klik for at redigere note"
+                onClick={() => onOpenNote(house.id, house.name, date, note || "")}
+              >
+                {note
+                  ? <span style={{ color: "#92400e", fontSize: "12px" }}>{note}</span>
+                  : <span style={{ color: "#d1d5db" }}>-</span>
+                }
+              </div>
+            );
+          })}
 
           {/* Staff rows */}
           {house.staff.map(staff => (

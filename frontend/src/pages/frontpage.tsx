@@ -33,7 +33,7 @@ export default function FrontPage() {
     } else if (data.role === "Supervisor") {
     window.location.href = "/home";
     } else if (data.role === "Staff") {
-    window.location.href = "/home";
+    window.location.href = "/staff";
     } else if (data.role === "Substitute") {
     window.location.href = "/subtitute";
     } else {

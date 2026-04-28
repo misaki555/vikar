@@ -18,6 +18,7 @@ public class AppDbContext : IdentityDbContext<User>
     public DbSet<Availability> Availabilities => Set<Availability>();
     public DbSet<Absence> Absences => Set<Absence>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<HouseNote> HouseNotes => Set<HouseNote>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

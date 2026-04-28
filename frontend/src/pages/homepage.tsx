@@ -13,11 +13,19 @@ export default function HomePage() {
   const [staff] = useState(46);
   const [subs] = useState(6);
 
+  const [pendingAbsenceCount, setPendingAbsenceCount] = useState(0);
+
   const [activeTab, setActiveTab] = useState<TabType>("schedule");
 
   useEffect(() => {
-    // 🔴 HER SKAL API KALDES SENERE
-    // fetch("/api/dashboard")
+    const token = localStorage.getItem("token");
+
+    fetch("/api/absences/pending", {
+      headers: { Authorization: `Bearer ${token}`},
+    })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => setPendingAbsenceCount(data.length))
+      .catch(() => setPendingAbsenceCount(0));
   }, []);
 
   return (
@@ -40,10 +48,21 @@ export default function HomePage() {
               variant="secondary"
               onClick={() => navigate("/absent-list")}
             >
+            <span style={{ position: "relative", display: "inline-block"}}>
               Absences
+              {pendingAbsenceCount > 0 && (
+                <span style={badge}>
+                  {pendingAbsenceCount}
+                  </span>
+              )}
+            </span>
+              
             </Button>
 
-            <Button variant="secondary">Logout</Button>
+            <Button 
+            onClick={() => window.location.href = "/"}
+            variant="secondary">Logout
+            </Button>
           </div>
         </div>
 
@@ -281,4 +300,20 @@ const placeholder: React.CSSProperties = {
   alignItems: "center",
   justifyContent: "center",
   color: "#9ca3af",
+};
+
+const badge: React.CSSProperties = {
+  position: "absolute",
+  top: "-12px",
+  right: "-18px",
+  minWidth: "18px",
+  padding: "0 5px",
+  borderRadius: "999px",
+  backgroundColor: "#ef4444",
+  color: "white",
+  fontSize: "11px",
+  fontWeight: 700,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
 };
