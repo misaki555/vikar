@@ -359,7 +359,6 @@ public async Task<ActionResult> DeleteMyAbsenceRequest(int id)
 
     return Ok(new { message = "Absence request deleted" });
 }
-}
 
     // GET /absences
     [HttpGet]
