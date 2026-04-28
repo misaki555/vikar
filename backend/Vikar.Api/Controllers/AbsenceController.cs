@@ -301,6 +301,66 @@ public async Task<ActionResult> RejectAbsence(int id)
         return Ok(new { message = "Absence rejected"});
     }
 
+//Get adsence request so user can se status
+[HttpGet("my-requests")]
+[Authorize(Roles = "Staff,Substitute")]
+public async Task<ActionResult> GetMyAbsenceRequests()
+    {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        var staff = await _db.Staff.FirstOrDefaultAsync(s => s.UserId == userId);
+
+        if (staff == null)
+            return BadRequest("Could not identify current staff member");
+
+        var requests = await _db.Absences
+            .Where(a => a.StaffId == staff.StaffId)
+            .OrderByDescending(async => async.CreatedAt)
+            .Select(a => new
+            {
+                a.AbsenceId,
+                a.Reason,
+                a.FirstAbsenceDate,
+                a.LastAbsenceDate,
+                a.Comment,
+                a.Status,
+                a.CreatedAt,
+                a.ReviewedAt
+            })
+            .ToListAsync();
+
+        return Ok(requests);
+    }
+    
+// DELETE /absences/my-requests/{id}
+[HttpDelete("my-requests/{id}")]
+[Authorize(Roles = "Staff,Substitute")]
+public async Task<ActionResult> DeleteMyAbsenceRequest(int id)
+{
+    var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+    var staff = await _db.Staff.FirstOrDefaultAsync(s => s.UserId == userId);
+
+    if (staff == null)
+        return BadRequest("Could not identify current staff member");
+
+    var absence = await _db.Absences.FirstOrDefaultAsync(a =>
+        a.AbsenceId == id &&
+        a.StaffId == staff.StaffId);
+
+    if (absence == null)
+        return NotFound("Absence request not found");
+
+    if (absence.Status == AbsenceStatus.Pending)
+        return Conflict("You cannot delete a pending absence request");
+
+    _db.Absences.Remove(absence);
+    await _db.SaveChangesAsync();
+
+    return Ok(new { message = "Absence request deleted" });
+}
+}
+
     // GET /absences
     [HttpGet]
     [Authorize(Roles = "Admin,Supervisor")]
