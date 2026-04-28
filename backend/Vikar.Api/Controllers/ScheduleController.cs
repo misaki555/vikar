@@ -39,8 +39,9 @@ public class ScheduleController : ControllerBase
             .ToListAsync();
 
         var absences = await _db.Absences
-            .Where(a => a.FirstAbsenceDate <= friday &&
-                        (a.LastAbsenceDate == null || a.LastAbsenceDate >= monday))
+            .Where(a => a.Status == AbsenceStatus.Approved &&
+                    a.FirstAbsenceDate <= friday &&
+                    (a.LastAbsenceDate == null || a.LastAbsenceDate >= monday))
             .ToListAsync();
 
         var houseDtos = houses.Select(house =>
