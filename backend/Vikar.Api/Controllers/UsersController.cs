@@ -10,7 +10,7 @@ namespace Vikar.Api.Controllers;
 
 [ApiController]
 [Route("users")]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin, Supervisor")]
 public class UsersController : ControllerBase
 {
     private readonly UserManager<User> _userManager;

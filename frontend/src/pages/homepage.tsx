@@ -4,6 +4,7 @@ import Card from "../components/Card";
 import { fonts } from "../styles/theme";
 import { useNavigate } from "react-router-dom";
 import ScheduleGrid from "../components/ScheduleGrid";
+import SubsList from "../components/Subslist";
 
 type TabType = "schedule" | "subs" | "absences" | "staff" | "timesheets";
 
@@ -59,10 +60,7 @@ export default function HomePage() {
               
             </Button>
 
-            <Button 
-            onClick={() => window.location.href = "/"}
-            variant="secondary">Logout
-            </Button>
+            <Button variant="secondary">Logout</Button>
           </div>
         </div>
 
@@ -136,9 +134,9 @@ export default function HomePage() {
             <ScheduleGrid /> )}
 
           {activeTab === "subs" && (
-            <div style={placeholder}>Vikar oversigt</div>
-          )}
+            <SubsList />
 
+          )}
           {activeTab === "absences" && (
             <div style={placeholder}>Fraværsliste</div>
           )}
@@ -256,39 +254,6 @@ const tab: React.CSSProperties = {
 const tabActive: React.CSSProperties = {
   ...tab,
   backgroundColor: "white",
-  fontWeight: "bold",
-};
-
-const legend: React.CSSProperties = {
-  display: "flex",
-  gap: "20px",
-  marginBottom: "16px",
-};
-
-const legendItem: React.CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: "6px",
-};
-
-const legendBox: React.CSSProperties = {
-  width: "18px",
-  height: "18px",
-  borderRadius: "6px",
-  border: "2px solid",
-};
-
-const weekNavBox: React.CSSProperties = {
-  display: "flex",
-  justifyContent: "space-between",
-  alignItems: "center",
-  backgroundColor: "#f3f4f6",
-  padding: "16px",
-  borderRadius: "12px",
-  marginBottom: "16px",
-};
-
-const weekText: React.CSSProperties = {
   fontWeight: "bold",
 };
 
