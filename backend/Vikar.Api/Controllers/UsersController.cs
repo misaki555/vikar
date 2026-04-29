@@ -98,4 +98,29 @@ public class UsersController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpGet("stats")]
+    public async Task<ActionResult> GetStats()
+    {
+        var users = await _userManager.Users.ToListAsync();
+
+        int staffCount = 0;
+        int subCount = 0;
+
+        foreach (var user in users)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+
+            if (roles.Contains("Staff")) staffCount++;
+            if (roles.Contains("Substitute")) subCount++;
+        }
+
+        return Ok(new
+        {
+            houses = await _context.Houses.CountAsync(),
+            staff = staffCount,
+            subs = subCount
+        });
+    }
+
 }

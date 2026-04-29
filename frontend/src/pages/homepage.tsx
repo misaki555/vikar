@@ -10,9 +10,10 @@ type TabType = "schedule" | "subs" | "absences" | "staff" | "timesheets";
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const [houses] = useState(14);
-  const [staff] = useState(46);
-  const [subs] = useState(6);
+  const [houses, setHouses] = useState(0);
+  const [staff, setStaff] = useState(0);
+  const [subs, setSubs] = useState(0);
+
 
   const [pendingAbsenceCount, setPendingAbsenceCount] = useState(0);
 
@@ -21,13 +22,37 @@ export default function HomePage() {
   useEffect(() => {
     const token = localStorage.getItem("token");
 
+    fetch("/api/users/stats", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => {
+        if (!r.ok) {
+          console.error("Stats fetch failed:", r.status);
+          return null;
+        }
+        return r.json();
+      })
+      .then((data) => {
+        if (!data) return;
+
+        setHouses(data.houses);
+        setStaff(data.staff);
+        setSubs(data.subs);
+      })
+      .catch((err) => {
+        console.error("Stats error:", err);
+      });
+
+
     fetch("/api/absences/pending", {
-      headers: { Authorization: `Bearer ${token}`},
+      headers: { Authorization: `Bearer ${token}` },
     })
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => setPendingAbsenceCount(data.length))
       .catch(() => setPendingAbsenceCount(0));
+
   }, []);
+
 
   return (
     <div style={page}>
@@ -69,18 +94,17 @@ export default function HomePage() {
         {/* STATS */}
         <div style={grid}>
           <Card style={statCard}>
-            <p style={statTitle}>Houses</p>
+            <p style={statTitle}>Huse</p>
             <p style={statNumber}>{houses}</p>
           </Card>
 
           <Card style={statCard}>
-            <p style={statTitle}>Full-Time Staff</p>
+            <p style={statTitle}>Fuldtidsansatte</p>
             <p style={statNumber}>{staff}</p>
-            <p style={smallText}>Click to view by house</p>
           </Card>
 
           <Card style={statCard}>
-            <p style={statTitle}>Available Substitutes</p>
+            <p style={statTitle}>Vikarer</p>
             <p style={statNumber}>{subs}</p>
           </Card>
         </div>
@@ -220,11 +244,6 @@ const statNumber: React.CSSProperties = {
   fontWeight: "bold",
   color: "#4f46e5",
   margin: "6px 0",
-};
-
-const smallText: React.CSSProperties = {
-  fontSize: "12px",
-  color: "#6b7280",
 };
 
 const sectionTitle: React.CSSProperties = {
