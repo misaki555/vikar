@@ -22,14 +22,22 @@ public class HouseController : ControllerBase
 
     // GET /houses
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<House>>> GetAll()
+    public async Task<ActionResult<IEnumerable<HouseDto>>> GetAll()
     {
-        return Ok(await _context.Houses.ToListAsync());
+        var houses = await _context.Houses.ToListAsync();
+        return Ok(houses.Select(h => new HouseDto
+        {
+            HouseId = h.HouseId,
+            HouseName = h.HouseName,
+            Area = h.Area,
+            Children = h.Children,
+            Norm = h.Norm
+        }));
     }
 
     // POST /houses
     [HttpPost]
-    public async Task<ActionResult> Create(CreateHouseDto dto)
+    public async Task<ActionResult<HouseDto>> Create(CreateHouseDto dto)
     {
         var house = new House
         {
@@ -42,7 +50,16 @@ public class HouseController : ControllerBase
         _context.Houses.Add(house);
         await _context.SaveChangesAsync();
 
-        return Created($"/houses/{house.HouseId}", new { house.HouseId, house.HouseName });
+        var result = new HouseDto
+        {
+            HouseId = house.HouseId,
+            HouseName = house.HouseName,
+            Area = house.Area,
+            Children = house.Children,
+            Norm = house.Norm
+        };
+
+        return Created($"/houses/{house.HouseId}", result);
     }
 
     // PUT /houses/{id}

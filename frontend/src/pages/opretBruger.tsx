@@ -1,6 +1,8 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function OpretBruger() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -60,6 +62,7 @@ export default function OpretBruger() {
   return (
     <div style={page}>
       <div style={card}>
+        <button onClick={() => navigate("/admin")} style={backButton}>← Tilbage</button>
         <h1>Opret bruger</h1>
 
         <form onSubmit={handleCreateUser} style={form}>
@@ -140,6 +143,15 @@ const input: React.CSSProperties = {
   padding: "0.75rem",
   borderRadius: "8px",
   border: "1px solid #ccc",
+};
+
+const backButton: React.CSSProperties = {
+  marginBottom: "1rem",
+  padding: "0.5rem 1rem",
+  borderRadius: "8px",
+  border: "1px solid #ccc",
+  background: "transparent",
+  cursor: "pointer",
 };
 
 const button: React.CSSProperties = {
