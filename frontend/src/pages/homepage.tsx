@@ -10,39 +10,37 @@ type TabType = "schedule" | "subs" | "absences" | "staff" | "timesheets";
 
 export default function HomePage() {
   const navigate = useNavigate();
+
+  const [displayName, setDisplayName] = useState("");
   const [houses, setHouses] = useState(0);
   const [staff, setStaff] = useState(0);
   const [subs, setSubs] = useState(0);
-
-
   const [pendingAbsenceCount, setPendingAbsenceCount] = useState(0);
-
   const [activeTab, setActiveTab] = useState<TabType>("schedule");
 
   useEffect(() => {
     const token = localStorage.getItem("token");
 
+    fetch("/api/users/me", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setDisplayName(data.displayName);
+      });
+
     fetch("/api/users/stats", {
       headers: { Authorization: `Bearer ${token}` },
     })
-      .then((r) => {
-        if (!r.ok) {
-          console.error("Stats fetch failed:", r.status);
-          return null;
-        }
-        return r.json();
-      })
+      .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data) return;
 
         setHouses(data.houses);
         setStaff(data.staff);
         setSubs(data.subs);
-      })
-      .catch((err) => {
-        console.error("Stats error:", err);
       });
-
 
     fetch("/api/absences/pending", {
       headers: { Authorization: `Bearer ${token}` },
@@ -50,44 +48,35 @@ export default function HomePage() {
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => setPendingAbsenceCount(data.length))
       .catch(() => setPendingAbsenceCount(0));
-
   }, []);
-
 
   return (
     <div style={page}>
       <div style={layout}>
-
         {/* HEADER */}
         <div style={header}>
           <div>
             <h1 style={title}>Daycare Schedule Manager</h1>
             <p style={subtitle}>
-              Manage substitute schedules across all houses
+              Hej{displayName ? ` ${displayName}` : ""}, velkommen til dashboardet!
             </p>
           </div>
 
           <div style={headerActions}>
             <Button variant="primary">✨ Auto-Fill Week</Button>
 
-            <Button
-              variant="secondary"
-              onClick={() => navigate("/absent-list")}
-            >
-            <span style={{ position: "relative", display: "inline-block"}}>
-              Absences
-              {pendingAbsenceCount > 0 && (
-                <span style={badge}>
-                  {pendingAbsenceCount}
-                  </span>
-              )}
-            </span>
-              
+            <Button variant="secondary" onClick={() => navigate("/absent-list")}>
+              <span style={{ position: "relative", display: "inline-block" }}>
+                Absences
+                {pendingAbsenceCount > 0 && (
+                  <span style={badge}>{pendingAbsenceCount}</span>
+                )}
+              </span>
             </Button>
 
-            <Button 
-            onClick={() => (window.location.href = "/")}
-            variant="secondary">Logout</Button>
+            <Button onClick={() => (window.location.href = "/")} variant="secondary">
+              Logout
+            </Button>
           </div>
         </div>
 
@@ -113,7 +102,6 @@ export default function HomePage() {
         <Card>
           <h2 style={sectionTitle}>Management</h2>
 
-          {/* Tabs + Today */}
           <div style={tabsWrapper}>
             <div style={tabs}>
               <div
@@ -155,14 +143,10 @@ export default function HomePage() {
             <Button variant="secondary">📅 Today</Button>
           </div>
 
-          {/* TAB CONTENT */}
-          {activeTab === "schedule" && (
-            <ScheduleGrid /> )}
+          {activeTab === "schedule" && <ScheduleGrid />}
 
-          {activeTab === "subs" && (
-            <SubsList />
+          {activeTab === "subs" && <SubsList />}
 
-          )}
           {activeTab === "absences" && (
             <div style={placeholder}>Fraværsliste</div>
           )}
@@ -174,30 +158,29 @@ export default function HomePage() {
           {activeTab === "timesheets" && (
             <div style={placeholder}>Månedssedler</div>
           )}
-
         </Card>
-
       </div>
     </div>
   );
 }
+
 const page: React.CSSProperties = {
-  width: "100%", 
+  width: "100%",
   minHeight: "100vh",
-  backgroundColor: "#e8f3ff", 
+  backgroundColor: "#e8f3ff",
   fontFamily: fonts.base,
-  overflowX: "hidden", 
+  overflowX: "hidden",
 };
 
 const layout: React.CSSProperties = {
   width: "100%",
-  maxWidth: "1400px", // lidt bredere dashboard
+  maxWidth: "1400px",
   margin: "0 auto",
   padding: "40px 24px",
   display: "flex",
   flexDirection: "column",
   gap: "24px",
-  boxSizing: "border-box", // 🔥 vigtigt
+  boxSizing: "border-box",
 };
 
 const header: React.CSSProperties = {
@@ -225,7 +208,7 @@ const grid: React.CSSProperties = {
   display: "grid",
   gridTemplateColumns: "repeat(3, 1fr)",
   gap: "20px",
-  width: "100%", // 🔥 vigtigt
+  width: "100%",
 };
 
 const statCard: React.CSSProperties = {

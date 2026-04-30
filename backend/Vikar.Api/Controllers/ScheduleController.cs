@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Vikar.Api.Data;
 using Vikar.Api.Models;
 using Vikar.Api.DTOs.Schedule;
+using System.Security.Claims;
 
 namespace Vikar.Api.Controllers;
 
@@ -313,5 +314,71 @@ public class ScheduleController : ControllerBase
                 Status = assignment.Status.ToString(),
             }
         };
+    }
+//GET my schedule
+[HttpGet("my-schedule")]
+[Authorize(Roles = "Staff,Substitute")]
+public async Task<ActionResult> GetMySchedule([FromQuery] string weekStart)
+    {
+        if (!DateOnly.TryParse(weekStart, out var monday))
+        return BadRequest("weekStart must be yyyy-MM-dd");
+
+        var friday = monday.AddDays(4);
+
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        var staff = await _db.Staff
+            .FirstOrDefaultAsync(s => s.UserId == userId);
+
+        if (staff == null)
+            return BadRequest("Could not identify current staff member");
+
+        var shifts = await _db.Shifts
+            .Include(s => s.House)
+            .Include(s => s.Assugnments)
+                .ThenInclude(a => a.Staff)
+            .Where(s =>
+                s.Date >= monday &&
+                s.Date <= friday &&
+                (
+                    s.ShiftOwnerId == staff.StaffId ||
+                    s.Assugnments.Any(a =>
+                        a.StaffId == staff.StaffId &&
+                        a.Status != AssignmentStatus.Rejected)
+                ))
+            .OrderBy(s => s.Date)
+            .ThenBy(s => s.StartWork)
+            .Select(s => new
+            {
+                s.ShiftId,
+                s.Date,
+                Start = s.StartWork.ToString("HH:mm"),
+                End = s.EndWork.ToString("HH:mm"),
+                s.Status,
+                s.ShiftType,
+                s.HouseId,
+                HouseName = s.House.HouseName,
+
+                IsOwner = s.ShiftOwnerId == staff.StaffId,
+                IsAssignedSubstitute = s.Assugnments.Any(a =>
+                    a.StaffId == staff.StaffId &&
+                    a.Status != AssignmentStatus.Rejected),
+
+                AssignmentStatus = s.Assugnments
+                    .Where(a => a.StaffId == staff.StaffId)
+                    .OrderByDescending(a => a.AssignmentId)
+                    .Select(a => a.Status.ToString())
+                    .FirstOrDefault()
+
+            })
+            .ToListAsync();
+        return Ok(new
+        {
+            WeekStart = monday.ToString("yyyy-MM-dd"),
+            WeekLabel = $"{monday:dd MMM} - {friday:dd MMM yyyy}",
+            StaffId = staff.StaffId,
+            StaffName = $"{staff.FirstName} {staff.LastName}",
+            Shifts = shifts
+        });
     }
 }

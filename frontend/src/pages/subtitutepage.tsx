@@ -1,14 +1,47 @@
 
 import { useEffect, useState } from "react";
-import { colors, fonts, spacing, radii, shadows } from "../styles/theme";
+import Button from "../components/Button";
+import Card from "../components/Card";
+import { fonts } from "../styles/theme";
+
+interface MyShift {
+  shiftId: number;
+  date: string;
+  start: string;
+  end: string;
+  status: string;
+  shiftType: string;
+  houseId: number;
+  houseName: string;
+  isOwner: boolean;
+  isAssignedSubstitute: boolean;
+  assignmentStatus?: string;
+}
+
+type TabType = "schedule" | "timesheets";
 
 export default function SubtitutePage() {
   const [absenceNotification, setAbsenceNotification] = useState<string | null>(null);
   const [absenceNotificationType, setAbsenceNotificationType] =
     useState<"approved" | "rejected" | null>(null);
 
+  const [displayName, setDisplayName] = useState("");
+  const [weekStart] = useState("2026-04-27");
+  const [shifts, setShifts] = useState<MyShift[]>([]);
+  const [shiftsLoading, setShiftsLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<TabType>("schedule");
+
   useEffect(() => {
     const token = localStorage.getItem("token");
+
+    fetch("/api/users/me", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setDisplayName(data.displayName);
+      });
 
     fetch("/api/absences/my-requests", {
       headers: { Authorization: `Bearer ${token}` },
@@ -23,9 +56,7 @@ export default function SubtitutePage() {
 
         const dismissedKey = `absence-notification-dismissed-${reviewedRequest.absenceId}`;
 
-        if (localStorage.getItem(dismissedKey) === "true") {
-          return;
-        }
+        if (localStorage.getItem(dismissedKey) === "true") return;
 
         if (reviewedRequest.status === "Approved") {
           setAbsenceNotification("Din fraværsanmodning er godkendt!");
@@ -43,194 +74,298 @@ export default function SubtitutePage() {
           "currentAbsenceNotificationId",
           reviewedRequest.absenceId.toString()
         );
+      });
+
+    fetch(`/api/schedule/my-schedule?weekStart=${weekStart}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        setShifts(data?.shifts ?? []);
+        setShiftsLoading(false);
       })
       .catch(() => {
-        setAbsenceNotification(null);
-        setAbsenceNotificationType(null);
+        setShifts([]);
+        setShiftsLoading(false);
       });
-  }, []);
-
-  const handleCloseNotification = () => {
-    const id = localStorage.getItem("currentAbsenceNotificationId");
-
-    if (id) {
-      localStorage.setItem(`absence-notification-dismissed-${id}`, "true");
-    }
-
-    setAbsenceNotification(null);
-  };
+  }, [weekStart]);
 
   return (
-    <div
-      style={{
-        background: colors.primaryLight,
-        width: "100vw",
-        minHeight: "100vh",
-        fontFamily: fonts.base,
-        overflowX: "hidden",
-      }}
-    >
-      {absenceNotification && (
-        <div
-          style={{
-            ...notificationBanner,
-            ...(absenceNotificationType === "approved"
-              ? approvedNotification
-              : rejectedNotification),
-          }}
-        >
-          <span>{absenceNotification}</span>
-
-          <button
-  onClick={() => {
-    const id = localStorage.getItem("currentAbsenceNotificationId");
-
-    if (id) {
-      localStorage.setItem(`absence-notification-dismissed-${id}`, "true");
-    }
-
-    setAbsenceNotification(null);
-    setAbsenceNotificationType(null);
-  }}
-  style={closeButton}
->
-  ×
-</button>
-        </div>
-      )}
-
-      {/* HEADER */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "20px 40px",
-        }}
-      >
-        <div>
-          <h1 style={{ color: colors.textDark }}>Welcome, Substitute</h1>
-          <p style={{ color: colors.textMid }}>Your Daycare Schedule</p>
-        </div>
-
-        <div style={{ display: "flex", gap: "12px" }}>
-          <button
-            onClick={() => (window.location.href = "/absence-request")}
-            style={buttonStyle}
-          >
-            Meld fravær
-          </button>
-
-          <button
-            onClick={() => (window.location.href = "/my-requests")}
-            style={buttonStyle}
-          >
-            Fraværanmodning status
-          </button>
-
-          <button onClick={() => (window.location.href = "/")} style={buttonStyle}>
-            Logout
-          </button>
-        </div>
-      </div>
-
-      {/* CARDS */}
-      <div
-        style={{
-          display: "flex",
-          gap: "20px",
-          padding: "0 40px",
-        }}
-      >
-        {["Upcoming Shifts", "This Week", "Completed"].map((title) => (
+    <div style={page}>
+      <div style={layout}>
+        {absenceNotification && (
           <div
-            key={title}
             style={{
-              flex: 1,
-              background: colors.white,
-              padding: "20px",
-              borderRadius: radii.card,
-              boxShadow: shadows.card,
+              ...notificationBanner,
+              ...(absenceNotificationType === "approved"
+                ? approvedNotification
+                : rejectedNotification),
             }}
           >
-            <h3>{title}</h3>
-            <h2 style={{ color: colors.primary }}>0</h2>
+            <span>{absenceNotification}</span>
+
+            <button
+              onClick={() => {
+                const id = localStorage.getItem("currentAbsenceNotificationId");
+
+                if (id) {
+                  localStorage.setItem(`absence-notification-dismissed-${id}`, "true");
+                }
+
+                setAbsenceNotification(null);
+                setAbsenceNotificationType(null);
+              }}
+              style={closeButton}
+            >
+              ×
+            </button>
           </div>
-        ))}
-      </div>
+        )}
 
-      {/* MAIN CARD */}
-      <div
-        style={{
-          margin: "40px",
-          background: colors.white,
-          borderRadius: radii.card,
-          padding: spacing.cardPadding,
-          boxShadow: shadows.card,
-        }}
-      >
-        {/* TABS */}
-        <div style={{ marginBottom: "20px" }}>
-          <button
-            style={{
-              marginRight: "10px",
-              padding: "8px 14px",
-              borderRadius: radii.button,
-              border: "none",
-              background: colors.primary,
-              color: "white",
-            }}
-          >
-            My Schedule
-          </button>
+        <div style={header}>
+          <div>
+            <h1 style={title}>
+              Welcome{displayName ? `, ${displayName}` : ""}
+            </h1>
+            <p style={subtitle}>Your Daycare Schedule</p>
+          </div>
 
-          <button
-            style={{
-              padding: "8px 14px",
-              borderRadius: radii.button,
-              border: `1px solid ${colors.border}`,
-              background: colors.white,
-            }}
-          >
-            Månedsseddel
-          </button>
+          <div style={headerActions}>
+            <Button variant="secondary" onClick={() => (window.location.href = "/absence-request")}>
+              Meld fravær
+            </Button>
+
+            <Button variant="secondary" onClick={() => (window.location.href = "/my-requests")}>
+              Fraværanmodning status
+            </Button>
+
+            <Button variant="secondary" onClick={() => (window.location.href = "/")}>
+              Logout
+            </Button>
+          </div>
         </div>
 
-        {/* CONTENT */}
-        <h2>Upcoming Shifts</h2>
+        <div style={grid}>
+          <Card style={statCard}>
+            <p style={statTitle}>Upcoming Shifts</p>
+            <p style={statNumber}>{shifts.length}</p>
+          </Card>
 
-        <div
-          style={{
-            textAlign: "center",
-            padding: "60px",
-            color: colors.textMid,
-          }}
-        >
-          No upcoming shifts scheduled.
+          <Card style={statCard}>
+            <p style={statTitle}>This Week</p>
+            <p style={statNumber}>{shifts.length}</p>
+          </Card>
+
+          <Card style={statCard}>
+            <p style={statTitle}>Completed</p>
+            <p style={statNumber}>0</p>
+          </Card>
         </div>
+
+        <Card>
+          <h2 style={sectionTitle}>My Schedule</h2>
+
+          <div style={tabsWrapper}>
+            <div style={tabs}>
+              <div
+                style={activeTab === "schedule" ? tabActive : tab}
+                onClick={() => setActiveTab("schedule")}
+              >
+                Skema
+              </div>
+
+              <div
+                style={activeTab === "timesheets" ? tabActive : tab}
+                onClick={() => setActiveTab("timesheets")}
+              >
+                Månedssedler
+              </div>
+            </div>
+
+            <Button variant="secondary">📅 Today</Button>
+          </div>
+
+          {activeTab === "schedule" && (
+            <>
+              {shiftsLoading ? (
+                <div style={placeholder}>Henter vagter...</div>
+              ) : shifts.length === 0 ? (
+                <div style={placeholder}>No upcoming shifts scheduled.</div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                  {shifts.map((shift) => (
+                    <div key={shift.shiftId} style={shiftCard}>
+                      <div>
+                        <h3 style={{ margin: 0 }}>{shift.houseName}</h3>
+                        <p style={shiftText}>
+                          {shift.date} · {shift.start} - {shift.end}
+                        </p>
+                        <p style={shiftSmallText}>
+                          {shift.isAssignedSubstitute ? "Tildelt som vikar" : "Egen vagt"}
+                        </p>
+                      </div>
+
+                      <span style={shiftBadge}>
+                        {shift.assignmentStatus ?? shift.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          {activeTab === "timesheets" && (
+            <div style={placeholder}>Månedssedler</div>
+          )}
+        </Card>
       </div>
     </div>
   );
 }
 
-const buttonStyle: React.CSSProperties = {
+const page: React.CSSProperties = {
+  width: "100%",
+  minHeight: "100vh",
+  backgroundColor: "#e8f3ff",
+  fontFamily: fonts.base,
+  overflowX: "hidden",
+};
+
+const layout: React.CSSProperties = {
+  width: "100%",
+  maxWidth: "1400px",
+  margin: "0 auto",
+  padding: "40px 24px",
+  display: "flex",
+  flexDirection: "column",
+  gap: "24px",
+  boxSizing: "border-box",
+};
+
+const header: React.CSSProperties = {
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+};
+
+const title: React.CSSProperties = {
+  fontSize: "32px",
+  margin: 0,
+};
+
+const subtitle: React.CSSProperties = {
+  color: "#6b7280",
+  marginTop: "6px",
+};
+
+const headerActions: React.CSSProperties = {
+  display: "flex",
+  gap: "12px",
+};
+
+const grid: React.CSSProperties = {
+  display: "grid",
+  gridTemplateColumns: "repeat(3, 1fr)",
+  gap: "20px",
+  width: "100%",
+};
+
+const statCard: React.CSSProperties = {
+  padding: "24px",
+  width: "100%",
+  boxSizing: "border-box",
+};
+
+const statTitle: React.CSSProperties = {
+  fontSize: "14px",
+  color: "#6b7280",
+};
+
+const statNumber: React.CSSProperties = {
+  fontSize: "42px",
+  fontWeight: "bold",
+  color: "#4f46e5",
+  margin: "6px 0",
+};
+
+const sectionTitle: React.CSSProperties = {
+  fontSize: "20px",
+  marginBottom: "16px",
+  textAlign: "center",
+};
+
+const tabsWrapper: React.CSSProperties = {
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  marginBottom: "16px",
+};
+
+const tabs: React.CSSProperties = {
+  display: "flex",
+  backgroundColor: "#e5e7eb",
+  padding: "4px",
+  borderRadius: "20px",
+  gap: "4px",
+};
+
+const tab: React.CSSProperties = {
+  padding: "8px 16px",
+  borderRadius: "20px",
+  cursor: "pointer",
+};
+
+const tabActive: React.CSSProperties = {
+  ...tab,
+  backgroundColor: "white",
+  fontWeight: "bold",
+};
+
+const placeholder: React.CSSProperties = {
+  height: "200px",
+  backgroundColor: "#f3f4f6",
+  borderRadius: "10px",
   display: "flex",
   alignItems: "center",
-  gap: "8px",
-  background: colors.white,
-  border: `1px solid ${colors.border}`,
-  borderRadius: radii.button,
-  padding: "10px 16px",
-  cursor: "pointer",
-  boxShadow: shadows.card,
-  fontWeight: 500,
+  justifyContent: "center",
+  color: "#9ca3af",
+};
+
+const shiftCard: React.CSSProperties = {
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  gap: "16px",
+  border: "1px solid #e5e7eb",
+  borderRadius: "12px",
+  padding: "16px",
+  background: "#f9fafb",
+};
+
+const shiftText: React.CSSProperties = {
+  margin: "6px 0 0",
+  color: "#6b7280",
+};
+
+const shiftSmallText: React.CSSProperties = {
+  margin: "6px 0 0",
+  color: "#6b7280",
+  fontSize: "13px",
+};
+
+const shiftBadge: React.CSSProperties = {
+  padding: "6px 12px",
+  borderRadius: "999px",
+  background: "#dbeafe",
+  color: "#2563eb",
+  fontSize: "13px",
+  fontWeight: 700,
 };
 
 const notificationBanner: React.CSSProperties = {
-  margin: "20px 40px 0",
   padding: "14px 18px",
   borderRadius: "12px",
-  boxShadow: shadows.card,
   display: "flex",
   justifyContent: "space-between",
   alignItems: "center",

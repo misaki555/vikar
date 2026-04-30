@@ -10,7 +10,7 @@ namespace Vikar.Api.Controllers;
 
 [ApiController]
 [Route("users")]
-[Authorize(Roles = "Admin, Supervisor")]
+[Authorize]
 public class UsersController : ControllerBase
 {
     private readonly UserManager<User> _userManager;
@@ -22,8 +22,37 @@ public class UsersController : ControllerBase
         _context = context;
     }
 
+    // GET /users/me
+    [HttpGet("me")]
+    public async Task<ActionResult> GetMe()
+    {
+        var user = await _userManager.GetUserAsync(User);
+
+        if (user == null)
+            return Unauthorized();
+
+        var staff = await _context.Staff
+            .FirstOrDefaultAsync(s => s.UserId == user.Id);
+
+        if (staff == null)
+            return NotFound("Staff record not found");
+
+        var roles = await _userManager.GetRolesAsync(user);
+
+        return Ok(new
+        {
+            user.Id,
+            user.Email,
+            firstName = staff.FirstName,
+            lastName = staff.LastName,
+            displayName = $"{staff.FirstName} {staff.LastName}",
+            role = roles.FirstOrDefault() ?? "Unknown"
+        });
+    }
+
     // GET /users
     [HttpGet]
+    [Authorize(Roles = "Admin,Supervisor")]
     public async Task<ActionResult<IEnumerable<UserListDto>>> GetAll()
     {
         var users = await _userManager.Users
@@ -59,13 +88,16 @@ public class UsersController : ControllerBase
 
     // PUT /users/{id}
     [HttpPut("{id}")]
+    [Authorize(Roles = "Admin,Supervisor")]
     public async Task<ActionResult> Update(string id, UpdateUserDto dto)
     {
         var user = await _userManager.FindByIdAsync(id);
+
         if (user == null)
             return NotFound();
 
         var staff = await _context.Staff.FirstOrDefaultAsync(s => s.UserId == id);
+
         if (staff == null)
             return NotFound("Staff record not found");
 
@@ -74,18 +106,22 @@ public class UsersController : ControllerBase
         staff.HouseId = dto.HouseId;
 
         await _context.SaveChangesAsync();
+
         return NoContent();
     }
 
     // DELETE /users/{id}
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin,Supervisor")]
     public async Task<ActionResult> Delete(string id)
     {
         var user = await _userManager.FindByIdAsync(id);
+
         if (user == null)
             return NotFound();
 
         var staff = await _context.Staff.FirstOrDefaultAsync(s => s.UserId == id);
+
         if (staff != null)
         {
             _context.Staff.Remove(staff);
@@ -93,13 +129,16 @@ public class UsersController : ControllerBase
         }
 
         var result = await _userManager.DeleteAsync(user);
+
         if (!result.Succeeded)
             return BadRequest(result.Errors);
 
         return NoContent();
     }
 
+    // GET /users/stats
     [HttpGet("stats")]
+    [Authorize(Roles = "Admin,Supervisor")]
     public async Task<ActionResult> GetStats()
     {
         var users = await _userManager.Users.ToListAsync();
@@ -111,8 +150,11 @@ public class UsersController : ControllerBase
         {
             var roles = await _userManager.GetRolesAsync(user);
 
-            if (roles.Contains("Staff")) staffCount++;
-            if (roles.Contains("Substitute")) subCount++;
+            if (roles.Contains("Staff"))
+                staffCount++;
+
+            if (roles.Contains("Substitute"))
+                subCount++;
         }
 
         return Ok(new
@@ -122,5 +164,4 @@ public class UsersController : ControllerBase
             subs = subCount
         });
     }
-
 }
