@@ -20,13 +20,47 @@ interface MyShift {
 
 type TabType = "schedule" | "timesheets";
 
+const weekDays = [
+  { label: "Monday", short: "Mon", offset: 0 },
+  { label: "Tuesday", short: "Tue", offset: 1 },
+  { label: "Wednesday", short: "Wed", offset: 2 },
+  { label: "Thursday", short: "Thu", offset: 3 },
+  { label: "Friday", short: "Fri", offset: 4 },
+];
+
+function addDays(dateString: string, days: number) {
+  const date = new Date(dateString);
+  date.setDate(date.getDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function formatDay(dateString: string) {
+  const date = new Date(dateString);
+  return date.toLocaleDateString("da-DK", {
+    day: "2-digit",
+    month: "short",
+  });
+}
+
+function getShiftLabel(shift: MyShift) {
+  if (shift.isAssignedSubstitute) return "Tildelt som vikar";
+  return "Egen vagt";
+}
+
+function getStatusLabel(shift: MyShift) {
+  if (shift.isAssignedSubstitute) return "Tildelt";
+  if (shift.status === "Assigned") return "Tildelt";
+  if (shift.status === "Open") return "Åben";
+  return shift.status;
+}
+
 export default function SubtitutePage() {
   const [absenceNotification, setAbsenceNotification] = useState<string | null>(null);
   const [absenceNotificationType, setAbsenceNotificationType] =
     useState<"approved" | "rejected" | null>(null);
 
   const [displayName, setDisplayName] = useState("");
-  const [weekStart] = useState("2026-04-27");
+  const [weekStart, setWeekStart] = useState("2026-04-27");
   const [shifts, setShifts] = useState<MyShift[]>([]);
   const [shiftsLoading, setShiftsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabType>("schedule");
@@ -76,6 +110,8 @@ export default function SubtitutePage() {
         );
       });
 
+    setShiftsLoading(true);
+
     fetch(`/api/schedule/my-schedule?weekStart=${weekStart}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
@@ -89,6 +125,18 @@ export default function SubtitutePage() {
         setShiftsLoading(false);
       });
   }, [weekStart]);
+
+  const goPreviousWeek = () => {
+    setWeekStart(addDays(weekStart, -7));
+  };
+
+  const goNextWeek = () => {
+    setWeekStart(addDays(weekStart, 7));
+  };
+
+  const goCurrentWeek = () => {
+    setWeekStart("2026-04-27");
+  };
 
   return (
     <div style={page}>
@@ -182,34 +230,68 @@ export default function SubtitutePage() {
               </div>
             </div>
 
-            <Button variant="secondary">📅 Today</Button>
+            <Button variant="secondary" onClick={goCurrentWeek}>
+              📅 Today
+            </Button>
           </div>
 
           {activeTab === "schedule" && (
             <>
+              <div style={weekNavBox}>
+                <Button variant="secondary" onClick={goPreviousWeek}>
+                  ‹ Previous Week
+                </Button>
+
+                <strong>
+                  {formatDay(weekStart)} - {formatDay(addDays(weekStart, 4))}
+                </strong>
+
+                <Button variant="secondary" onClick={goNextWeek}>
+                  Next Week ›
+                </Button>
+              </div>
+
               {shiftsLoading ? (
                 <div style={placeholder}>Henter vagter...</div>
-              ) : shifts.length === 0 ? (
-                <div style={placeholder}>No upcoming shifts scheduled.</div>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                  {shifts.map((shift) => (
-                    <div key={shift.shiftId} style={shiftCard}>
-                      <div>
-                        <h3 style={{ margin: 0 }}>{shift.houseName}</h3>
-                        <p style={shiftText}>
-                          {shift.date} · {shift.start} - {shift.end}
-                        </p>
-                        <p style={shiftSmallText}>
-                          {shift.isAssignedSubstitute ? "Tildelt som vikar" : "Egen vagt"}
-                        </p>
-                      </div>
+                <div style={calendarGrid}>
+                  {weekDays.map((day) => {
+                    const date = addDays(weekStart, day.offset);
+                    const dayShifts = shifts.filter((s) => s.date === date);
 
-                      <span style={shiftBadge}>
-                        {shift.assignmentStatus ?? shift.status}
-                      </span>
-                    </div>
-                  ))}
+                    return (
+                      <div key={day.label} style={dayColumn}>
+                        <div style={dayHeader}>
+                          <strong>{day.label}</strong>
+                          <span style={dayDate}>{formatDay(date)}</span>
+                        </div>
+
+                        <div style={dayBody}>
+                          {dayShifts.length === 0 ? (
+                            <div style={emptyDay}>Ingen vagt</div>
+                          ) : (
+                            dayShifts.map((shift) => (
+                              <div key={shift.shiftId} style={shiftCalendarCard}>
+                                <strong>{shift.houseName}</strong>
+
+                                <div style={shiftText}>
+                                  {shift.start} - {shift.end}
+                                </div>
+
+                                <div style={shiftSmallText}>
+                                  {getShiftLabel(shift)}
+                                </div>
+
+                                <span style={shiftBadge}>
+                                  {getStatusLabel(shift)}
+                                </span>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </>
@@ -322,6 +404,95 @@ const tabActive: React.CSSProperties = {
   fontWeight: "bold",
 };
 
+const weekNavBox: React.CSSProperties = {
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  backgroundColor: "#f3f4f6",
+  padding: "16px",
+  borderRadius: "12px",
+  marginBottom: "16px",
+};
+
+const calendarGrid: React.CSSProperties = {
+  display: "grid",
+  gridTemplateColumns: "repeat(5, 1fr)",
+  border: "1px solid #dbeafe",
+  borderRadius: "12px",
+  overflow: "hidden",
+};
+
+const dayColumn: React.CSSProperties = {
+  minHeight: "260px",
+  borderRight: "1px solid #dbeafe",
+  backgroundColor: "#fff",
+};
+
+const dayHeader: React.CSSProperties = {
+  minHeight: "54px",
+  backgroundColor: "#f8fafc",
+  borderBottom: "1px solid #dbeafe",
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  justifyContent: "center",
+  color: "#1f3b63",
+};
+
+const dayDate: React.CSSProperties = {
+  fontSize: "12px",
+  color: "#6b7280",
+  marginTop: "2px",
+};
+
+const dayBody: React.CSSProperties = {
+  padding: "10px",
+  display: "flex",
+  flexDirection: "column",
+  gap: "10px",
+};
+
+const emptyDay: React.CSSProperties = {
+  minHeight: "120px",
+  borderRadius: "10px",
+  backgroundColor: "#f9fafb",
+  color: "#9ca3af",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  fontSize: "13px",
+};
+
+const shiftCalendarCard: React.CSSProperties = {
+  padding: "12px",
+  borderRadius: "10px",
+  backgroundColor: "#eff6ff",
+  border: "1px solid #bfdbfe",
+  color: "#1f3b63",
+};
+
+const shiftText: React.CSSProperties = {
+  marginTop: "6px",
+  color: "#6b7280",
+};
+
+const shiftSmallText: React.CSSProperties = {
+  marginTop: "6px",
+  color: "#6b7280",
+  fontSize: "13px",
+};
+
+const shiftBadge: React.CSSProperties = {
+  display: "inline-block",
+  marginTop: "10px",
+  padding: "5px 10px",
+  borderRadius: "999px",
+  background: "#dbeafe",
+  color: "#2563eb",
+  fontSize: "12px",
+  fontWeight: 700,
+};
+
 const placeholder: React.CSSProperties = {
   height: "200px",
   backgroundColor: "#f3f4f6",
@@ -330,37 +501,6 @@ const placeholder: React.CSSProperties = {
   alignItems: "center",
   justifyContent: "center",
   color: "#9ca3af",
-};
-
-const shiftCard: React.CSSProperties = {
-  display: "flex",
-  justifyContent: "space-between",
-  alignItems: "center",
-  gap: "16px",
-  border: "1px solid #e5e7eb",
-  borderRadius: "12px",
-  padding: "16px",
-  background: "#f9fafb",
-};
-
-const shiftText: React.CSSProperties = {
-  margin: "6px 0 0",
-  color: "#6b7280",
-};
-
-const shiftSmallText: React.CSSProperties = {
-  margin: "6px 0 0",
-  color: "#6b7280",
-  fontSize: "13px",
-};
-
-const shiftBadge: React.CSSProperties = {
-  padding: "6px 12px",
-  borderRadius: "999px",
-  background: "#dbeafe",
-  color: "#2563eb",
-  fontSize: "13px",
-  fontWeight: 700,
 };
 
 const notificationBanner: React.CSSProperties = {

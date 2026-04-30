@@ -364,11 +364,11 @@ public async Task<ActionResult> GetMySchedule([FromQuery] string weekStart)
                     a.StaffId == staff.StaffId &&
                     a.Status != AssignmentStatus.Rejected),
 
-                AssignmentStatus = s.Assugnments
-                    .Where(a => a.StaffId == staff.StaffId)
-                    .OrderByDescending(a => a.AssignmentId)
-                    .Select(a => a.Status.ToString())
-                    .FirstOrDefault()
+                AssignmentStatus = s.Assugnments.Any(a =>
+    a.StaffId == staff.StaffId &&
+    a.Status != AssignmentStatus.Rejected)
+        ? "Assigned"
+        : null
 
             })
             .ToListAsync();
