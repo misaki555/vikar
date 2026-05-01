@@ -117,13 +117,14 @@ public class ShiftController : ControllerBase
                     {
                         HouseId = house.HouseId,
                         Date = date,
-                        StartWork = new TimeOnly(8, 0),
-                        EndWork = new TimeOnly(16, 0),
+                        StartWork = staff.BaseStartWork,   
+                        EndWork = staff.BaseEndWork,     
                         ShiftOwnerId = staff.StaffId,
                         Status = ShiftStatus.Open,
                         Urgency = UrgencyLevel.Low,
                         UrgencyOverride = false,
                         ShiftType = ShiftType.Normal,
+                        ManualOverride = false,              
                     };
 
                     _db.Shifts.Add(shift);

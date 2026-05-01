@@ -13,6 +13,9 @@ public class Staff
     public int ContractHours {get; set; }
     public int? HouseId { get; set; }
 
+    public TimeOnly BaseStartWork { get; set; } = new TimeOnly(8, 0);
+    public TimeOnly BaseEndWork { get; set; } = new TimeOnly(16, 0);
+
     public User User { get; set; } = null!;
     public House? House { get; set; }
 

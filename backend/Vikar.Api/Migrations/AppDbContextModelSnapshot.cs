@@ -408,6 +408,9 @@ namespace Vikar.Api.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("house_id");
 
+                    b.Property<bool>("ManualOverride")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("NormCount")
                         .HasColumnType("integer")
                         .HasColumnName("norm_count");
@@ -461,6 +464,12 @@ namespace Vikar.Api.Migrations
                         .HasColumnName("staff_id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("StaffId"));
+
+                    b.Property<TimeOnly>("BaseEndWork")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<TimeOnly>("BaseStartWork")
+                        .HasColumnType("time without time zone");
 
                     b.Property<int>("ContractHours")
                         .HasColumnType("integer")

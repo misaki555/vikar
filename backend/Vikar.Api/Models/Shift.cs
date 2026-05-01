@@ -16,6 +16,8 @@ public class Shift
     public int? NormCount { get; set; }
     public string? Note { get; set; }
 
+    public bool ManualOverride { get; set; } = false;
+
     public House House { get; set; } = null!;
     public Staff ShiftOwner { get; set; } = null!;
 

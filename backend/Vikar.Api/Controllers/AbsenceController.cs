@@ -75,28 +75,46 @@ public class AbsenceController : ControllerBase
         var absence = await _db.Absences.FindAsync(id);
         if (absence == null) return NotFound("Absence not found");
 
-        // Find the shift for this staff member on this date
-        var shift = await _db.Shifts
-            .Include(s => s.Assugnments)
-            .FirstOrDefaultAsync(s =>
+        
+        var start = absence.FirstAbsenceDate;
+        var end = absence.LastAbsenceDate ?? start;
+
+        
+        var shifts = await _db.Shifts
+            .Where(s =>
                 s.ShiftOwnerId == absence.StaffId &&
-                s.Date == absence.FirstAbsenceDate);
+                s.Date >= start &&
+                s.Date <= end)
+            .ToListAsync();
 
-        if (shift != null)
+        
+        var shiftIds = shifts.Select(s => s.ShiftId).ToList();
+
+        var assignments = await _db.Assignments
+            .Where(a => shiftIds.Contains(a.ShiftId))
+            .ToListAsync();
+
+        
+        _db.Assignments.RemoveRange(assignments);
+
+        
+        foreach (var shift in shifts)
         {
-            // Remove any substitute assignments on this shift
-            var assignments = shift.Assugnments
-                .Where(a => a.Status != AssignmentStatus.Rejected)
-                .ToList();
-
-            foreach (var assignment in assignments)
-                _db.Assignments.Remove(assignment);
-
-            // Reset shift status back to Open
             shift.Status = ShiftStatus.Open;
         }
 
+        var extraShifts = await _db.Shifts
+            .Where(s =>
+                s.Date >= start &&
+                s.Date <= end &&
+                s.ShiftType == ShiftType.ExtraHelp)
+            .ToListAsync();
+
+        _db.Shifts.RemoveRange(extraShifts);
+
+        
         _db.Absences.Remove(absence);
+
         await _db.SaveChangesAsync();
 
         return Ok(new { message = "Absence and substitute assignment removed" });
@@ -347,8 +365,7 @@ public async Task<ActionResult> DeleteMyAbsenceRequest(int id)
     var absence = await _db.Absences.FirstOrDefaultAsync(a =>
         a.AbsenceId == id &&
         a.StaffId == staff.StaffId);
-
-    if (absence == null)
+        if (absence == null)
         return NotFound("Absence request not found");
 
     if (absence.Status == AbsenceStatus.Pending)

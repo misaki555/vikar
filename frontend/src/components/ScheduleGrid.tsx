@@ -54,6 +54,15 @@ type NoteModalState = {
   currentNote: string;
 } | null;
 
+type EditShiftModalState = {
+  shiftId: number;
+  staffName: string;
+  houseName: string;
+  date: string;
+  currentStart: string;
+  currentEnd: string;
+} | null;
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function ScheduleGrid() {
@@ -63,6 +72,11 @@ export default function ScheduleGrid() {
   const [loading, setLoading] = useState(false);
   const [noteModal, setNoteModal] = useState<NoteModalState>(null);
   const [noteText, setNoteText] = useState("");
+  const [editShiftModal, setEditShiftModal] = useState<EditShiftModalState>(null);
+  const [editStart, setEditStart] = useState("");
+  const [editEnd, setEditEnd] = useState("");
+  const [applyToFuture, setApplyToFuture] = useState(false);
+
 
   const openNoteModal = (houseId: number, houseName: string, date: string, currentNote: string) => {
     setNoteText(currentNote);
@@ -101,6 +115,37 @@ export default function ScheduleGrid() {
       alert("Kunne ikke fjerne ekstra dækning");
     }
   };
+
+  const openEditShiftModal = (
+    shiftId: number,
+    staffName: string,
+    houseName: string,
+    date: string,
+    currentStart: string,
+    currentEnd: string
+  ) => {
+    setEditStart(currentStart);
+    setEditEnd(currentEnd);
+    setApplyToFuture(false);
+    setEditShiftModal({ shiftId, staffName, houseName, date, currentStart, currentEnd });
+  };
+
+  const handleSaveShiftHours = async () => {
+    if (!editShiftModal) return;
+    try {
+      await api.patch(`/staff/shifts/${editShiftModal.shiftId}/hours`, {
+        start: editStart,
+        end: editEnd,
+        applyToFuture,
+        weekStart: currentWeekStart,
+      });
+      setEditShiftModal(null);
+      fetchSchedule(currentWeekStart);
+    } catch {
+      alert("Kunne ikke gemme ændringer");
+    }
+  };
+
 
   // Absence modal
   const [absenceModal, setAbsenceModal] = useState<AbsenceModalState>(null);
@@ -283,6 +328,7 @@ export default function ScheduleGrid() {
             onRemoveExtraCoverage={handleRemoveExtraCoverage}
             onRemoveAbsence={handleRemoveAbsence}
             onOpenNote={openNoteModal}
+            onEditShift={openEditShiftModal}
           />
         ))}
       </div>
@@ -389,6 +435,60 @@ export default function ScheduleGrid() {
         </div>
       )}
 
+      {editShiftModal && (
+        <div style={overlay}>
+          <div style={modal}>
+            <button style={modalClose} onClick={() => setEditShiftModal(null)}>✕</button>
+            <h3 style={modalTitle}>Edit Work Time</h3>
+            <p style={modalSub}>
+              {editShiftModal.staffName} - {editShiftModal.houseName} -{" "}
+              {new Date(editShiftModal.date + "T00:00:00").toLocaleDateString("en-GB", {
+                weekday: "long", day: "numeric", month: "short"
+              })}
+            </p>
+
+            <label style={fieldLabel}>Start Time</label>
+            <input
+              style={{ ...fieldInput, marginBottom: "16px" }}
+              type="time"
+              value={editStart}
+              onChange={e => setEditStart(e.target.value)}
+            />
+
+            <label style={fieldLabel}>End Time</label>
+            <input
+              style={{ ...fieldInput, marginBottom: "20px" }}
+              type="time"
+              value={editEnd}
+              onChange={e => setEditEnd(e.target.value)}
+            />
+
+            <label style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "14px", color: colors.textDark, marginBottom: "24px", cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={applyToFuture}
+                onChange={e => setApplyToFuture(e.target.checked)}
+                style={{ width: "18px", height: "18px", cursor: "pointer" }}
+              />
+              Apply to all future days for this employee
+            </label>
+
+            <div style={{ display: "flex", gap: "10px" }}>
+              <button
+                style={{ ...primaryBtn, backgroundColor: colors.white, color: colors.textDark, border: `1px solid ${colors.border}` }}
+                onClick={() => setEditShiftModal(null)}
+              >
+                Cancel
+              </button>
+              <button style={{ ...primaryBtn, backgroundColor: colors.textDark }} onClick={handleSaveShiftHours}>
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
     </div>
   );
 }
@@ -396,7 +496,7 @@ export default function ScheduleGrid() {
 // ─── House rows ───────────────────────────────────────────────────────────────
 
 function HouseRows({
-  house, weekStart, collapsed, onToggle, onMarkAbsent, onOpenSubPicker, onRemoveExtraCoverage, onRemoveAbsence, onOpenNote,
+  house, weekStart, collapsed, onToggle, onMarkAbsent, onOpenSubPicker, onRemoveExtraCoverage, onRemoveAbsence, onOpenNote, onEditShift
 }: {
   house: HouseSchedule;
   weekStart: string;
@@ -406,7 +506,9 @@ function HouseRows({
     onOpenSubPicker: (shiftId: number | null, houseId: number | null, date: string) => void;
   onRemoveExtraCoverage: (shiftId: number) => void;
     onRemoveAbsence: (absenceId: number) => void;
-  onOpenNote: (houseId: number, houseName: string, date: string, currentNote: string) => void;
+    onOpenNote: (houseId: number, houseName: string, date: string, currentNote: string) => void;
+  onEditShift: (shiftId: number, staffName: string, houseName: string, date: string, start: string, end: string) => void;
+
 
 }) {
   const bg = house.staffingStatus === "green" ? "#f0fdf4"
@@ -469,6 +571,7 @@ function HouseRows({
               onMarkAbsent={onMarkAbsent}
               onOpenSubPicker={onOpenSubPicker}
               onRemoveAbsence={onRemoveAbsence}
+              onEditShift={onEditShift}
             />
           ))}
 
@@ -508,14 +611,16 @@ function HouseRows({
 // ─── Staff shift row ──────────────────────────────────────────────────────────
 
 function StaffShiftRow({
-  staff, houseName, weekStart, onMarkAbsent, onOpenSubPicker, onRemoveAbsence,
+  staff, houseName, weekStart, onMarkAbsent, onOpenSubPicker, onRemoveAbsence, onEditShift
 }: {
   staff: StaffRow;
   houseName: string;
   weekStart: string;
   onMarkAbsent: (staffId: number, shiftId: number, date: string, staffName: string, houseName: string) => void;
     onOpenSubPicker: (shiftId: number | null, houseId: number | null, date: string) => void;
-  onRemoveAbsence: (absenceId: number) => void;
+    onRemoveAbsence: (absenceId: number) => void;
+  onEditShift: (shiftId: number, staffName: string, houseName: string, date: string, start: string, end: string) => void;
+
 }) {
   return (
     <>
@@ -556,14 +661,19 @@ function StaffShiftRow({
               ) : (
                 // Normal shift
                 <>
-                  <span style={shiftTime}>{slot.start} - {slot.end}</span>
-                  <button
-                    style={absentBtn}
-                    title="Sæt fravær"
-                    onClick={() => onMarkAbsent(staff.id, slot.shiftId, date, staff.name, houseName)}
-                  >
-                    👤
-                  </button>
+                    <button
+                      style={shiftTimeBtn}
+                      onClick={() => onEditShift(slot.shiftId, staff.name, houseName, date, slot.start, slot.end)}
+                    >
+                      {slot.start} - {slot.end}
+                    </button>
+                    <button
+                      style={absentBtn}
+                      title="Sæt fravær"
+                      onClick={() => onMarkAbsent(staff.id, slot.shiftId, date, staff.name, houseName)}
+                    >
+                      👤
+                    </button>
                 </>
               )
             ) : (
@@ -635,8 +745,6 @@ const shiftCell: React.CSSProperties = {
   display: "flex", alignItems: "center", justifyContent: "space-between",
   borderBottom: `1px solid ${colors.border}`, fontSize: "13px", minHeight: "40px",
 };
-
-const shiftTime: React.CSSProperties = { color: colors.textDark };
 
 const absentBtn: React.CSSProperties = {
   background: "none", border: "none", cursor: "pointer", fontSize: "14px", opacity: 0.5,
@@ -729,4 +837,28 @@ const removeBtn: React.CSSProperties = {
   background: "none", border: "none", cursor: "pointer",
   fontSize: "12px", color: "#9ca3af", padding: "2px 4px",
   borderRadius: "4px", lineHeight: 1,
+};
+
+const shiftTimeBtn: React.CSSProperties = {
+  background: "none",
+  border: "none",
+  cursor: "pointer",
+  fontSize: "13px",
+  color: colors.textDark,
+  padding: "2px 4px",
+  borderRadius: "4px",
+  textDecoration: "underline",
+  textDecorationStyle: "dotted",
+  textUnderlineOffset: "3px",
+};
+
+const fieldLabel: React.CSSProperties = {
+  display: "block", fontSize: "13px", fontWeight: "bold",
+  color: colors.textDark, marginBottom: "6px",
+};
+
+const fieldInput: React.CSSProperties = {
+  width: "100%", boxSizing: "border-box", padding: "10px 12px",
+  borderRadius: "8px", border: `1px solid ${colors.border}`,
+  fontSize: "15px", fontFamily: fonts.base, outline: "none",
 };
