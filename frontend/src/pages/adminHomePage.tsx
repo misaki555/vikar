@@ -90,7 +90,7 @@ export default function AdminHomePage() {
   };
 
   // Save changes to a user — sends updated name and house to the backend
-  const handleUpdateUser = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleUpdateUser = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editUser) return;
     await fetch(`/api/users/${editUser.id}`, {
@@ -139,7 +139,7 @@ export default function AdminHomePage() {
   const [userError, setUserError] = useState("");
   const [userMessage, setUserMessage] = useState("");
 
-  const handleCreateUser = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleCreateUser = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setUserError("");
     setUserMessage("");
@@ -214,7 +214,7 @@ export default function AdminHomePage() {
     );
   };
 
-  const handleUpdateHouse = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleUpdateHouse = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editHouse) return;
     await fetch(`/api/houses/${editHouse.houseId}`, {
@@ -249,7 +249,7 @@ export default function AdminHomePage() {
   const [houseSuccess, setHouseSuccess] = useState("");
 
   // Create a new house and send it to the backend
-  const handleCreateHouse = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleCreateHouse = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setHouseError("");
     setHouseSuccess("");
@@ -700,6 +700,7 @@ const th: React.CSSProperties = {
   fontSize: "13px",
   fontWeight: "600",
   color: "#374151",
+  textAlign: "center",
 };
 
 const td: React.CSSProperties = {
