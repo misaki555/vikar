@@ -90,7 +90,7 @@ export default function AdminHomePage() {
   };
 
   // Save changes to a user — sends updated name and house to the backend
-  const handleUpdateUser = async (e: React.FormEvent) => {
+  const handleUpdateUser = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editUser) return;
     await fetch(`/api/users/${editUser.id}`, {
@@ -139,7 +139,7 @@ export default function AdminHomePage() {
   const [userError, setUserError] = useState("");
   const [userMessage, setUserMessage] = useState("");
 
-  const handleCreateUser = async (e: React.FormEvent) => {
+  const handleCreateUser = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setUserError("");
     setUserMessage("");
@@ -214,7 +214,7 @@ export default function AdminHomePage() {
     );
   };
 
-  const handleUpdateHouse = async (e: React.FormEvent) => {
+  const handleUpdateHouse = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editHouse) return;
     await fetch(`/api/houses/${editHouse.houseId}`, {
@@ -249,7 +249,7 @@ export default function AdminHomePage() {
   const [houseSuccess, setHouseSuccess] = useState("");
 
   // Create a new house and send it to the backend
-  const handleCreateHouse = async (e: React.FormEvent) => {
+  const handleCreateHouse = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setHouseError("");
     setHouseSuccess("");
@@ -394,6 +394,7 @@ export default function AdminHomePage() {
                     <th style={th}>Email</th>
                     <th style={th}>Rolle</th>
                     <th style={th}>Hus</th>
+                    <th style={th}>Kontrakttimer</th>
                     <th style={th}>Aktiv</th>
                     <th style={th}></th>
                   </tr>
@@ -405,6 +406,7 @@ export default function AdminHomePage() {
                       <td style={td}>{u.email}</td>
                       <td style={td}>{u.role}</td>
                       <td style={td}>{u.houseName ?? "—"}</td>
+                      <td style={td}>{u.role === "Admin" ? "—" : (u.contractHours ?? "—")}</td>
                       <td style={td}>{u.isActive ? "Ja" : "Nej"}</td>
                       <td style={td}>
                         <button style={editBtn} onClick={() => openEdit(u)}>Rediger</button>
