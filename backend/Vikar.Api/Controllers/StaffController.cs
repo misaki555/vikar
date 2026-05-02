@@ -26,8 +26,8 @@ public class StaffController : ControllerBase
     [Authorize(Roles = "Admin,Supervisor")]
     public async Task<ActionResult> UpdateBaseHours(int id, [FromBody] UpdateBaseHoursDto dto)
     {
-        if (!TimeOnly.TryParse(dto.BaseStart, out var start) ||
-            !TimeOnly.TryParse(dto.BaseEnd, out var end))
+        if (!TimeOnly.TryParseExact(dto.BaseStart, "HH:mm", out var start) ||
+            !TimeOnly.TryParseExact(dto.BaseEnd, "HH:mm", out var end))
             return BadRequest("BaseStart and BaseEnd must be valid times (HH:mm)");
 
         var staff = await _db.Staff.FindAsync(id);
@@ -49,8 +49,8 @@ public class StaffController : ControllerBase
     [Authorize(Roles = "Admin,Supervisor")]
     public async Task<ActionResult> UpdateShiftHours(int shiftId, [FromBody] UpdateShiftHoursDto dto)
     {
-        if (!TimeOnly.TryParse(dto.Start, out var start) ||
-            !TimeOnly.TryParse(dto.End, out var end))
+        if (!TimeOnly.TryParseExact(dto.Start, "HH:mm", out var start) ||
+            !TimeOnly.TryParseExact(dto.End, "HH:mm", out var end))
             return BadRequest("Start and End must be valid times (HH:mm)");
 
         if (end <= start)

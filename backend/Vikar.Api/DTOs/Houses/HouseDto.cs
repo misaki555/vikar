@@ -7,4 +7,5 @@ public class HouseDto
     public string Area { get; set; } = null!;
     public int Children { get; set; }
     public int Norm { get; set; }
+    public List<OpenHoursDto> WorkingHours { get; set; } = new();
 }

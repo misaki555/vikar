@@ -235,7 +235,7 @@ public class ScheduleController : ControllerBase
 
         if (conflict) return Conflict("Substitute already has a shift on this date");
 
-        if (!TimeOnly.TryParse(dto.Start, out var start) || !TimeOnly.TryParse(dto.End, out var end))
+        if (!TimeOnly.TryParseExact(dto.Start, "HH:mm", out var start) || !TimeOnly.TryParseExact(dto.End, "HH:mm", out var end))
             return BadRequest("Start/End must be HH:mm");
 
         var owner = house.StaffMembers.FirstOrDefault() ?? substitute;

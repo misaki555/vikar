@@ -16,12 +16,20 @@ interface UserItem {
   contractHours?: number;
 }
 
+interface WorkingHourItem {
+  weekDay: string;
+  startWork: string;
+  endWork: string;
+  isOpen: boolean;
+}
+
 interface HouseItem {
   houseId: number;
   houseName: string;
   area?: string;
   children?: number;
   norm?: number;
+  workingHours?: WorkingHourItem[];
 }
 
 // Fields for the "create house" form
@@ -172,9 +180,24 @@ export default function AdminHomePage() {
       return a.houseName.localeCompare(b.houseName);
     });
 
+  const defaultWorkingHours = (): WorkingHourItem[] => [
+    { weekDay: "Monday",    startWork: "07:00", endWork: "17:00", isOpen: true },
+    { weekDay: "Tuesday",   startWork: "07:00", endWork: "17:00", isOpen: true },
+    { weekDay: "Wednesday", startWork: "07:00", endWork: "17:00", isOpen: true },
+    { weekDay: "Thursday",  startWork: "07:00", endWork: "17:00", isOpen: true },
+    { weekDay: "Friday",    startWork: "07:00", endWork: "15:00", isOpen: true },
+  ];
+
+  const dayLabel: Record<string, string> = {
+    Monday: "Mandag", Tuesday: "Tirsdag", Wednesday: "Onsdag",
+    Thursday: "Torsdag", Friday: "Fredag",
+  };
+
   // House edit
   const [editHouse, setEditHouse] = useState<HouseItem | null>(null);
   const [editHouseForm, setEditHouseForm] = useState({ houseName: "", area: "", children: "", norm: "" });
+
+  const [editHouseWorkingHours, setEditHouseWorkingHours] = useState<WorkingHourItem[]>(defaultWorkingHours());
 
   const openEditHouse = (house: HouseItem) => {
     setEditHouse(house);
@@ -184,6 +207,11 @@ export default function AdminHomePage() {
       children: house.children?.toString() ?? "",
       norm: house.norm?.toString() ?? "",
     });
+    setEditHouseWorkingHours(
+      house.workingHours && house.workingHours.length > 0
+        ? house.workingHours
+        : defaultWorkingHours()
+    );
   };
 
   const handleUpdateHouse = async (e: React.FormEvent) => {
@@ -197,6 +225,7 @@ export default function AdminHomePage() {
         area: editHouseForm.area,
         children: Number(editHouseForm.children),
         norm: Number(editHouseForm.norm),
+        workingHours: editHouseWorkingHours,
       }),
     });
     setEditHouse(null);
@@ -215,6 +244,7 @@ export default function AdminHomePage() {
   // House create form
   const [showHouseForm, setShowHouseForm] = useState(false);
   const [houseForm, setHouseForm] = useState<CreateHouseForm>({ houseName: "", area: "", children: "", norm: "" });
+  const [houseWorkingHours, setHouseWorkingHours] = useState<WorkingHourItem[]>(defaultWorkingHours());
   const [houseError, setHouseError] = useState("");
   const [houseSuccess, setHouseSuccess] = useState("");
 
@@ -237,6 +267,7 @@ export default function AdminHomePage() {
           area: houseForm.area,
           children: Number(houseForm.children),
           norm: Number(houseForm.norm),
+          workingHours: houseWorkingHours,
         })
       });
 
@@ -247,6 +278,7 @@ export default function AdminHomePage() {
 
       setHouseSuccess("House created!");
       setHouseForm({ houseName: "", area: "", children: "", norm: "" });
+      setHouseWorkingHours(defaultWorkingHours());
       fetchHouses();
     } catch {
       setHouseError("Could not connect to server");
@@ -445,6 +477,45 @@ export default function AdminHomePage() {
                   <label style={label}>Normering</label>
                   <input style={input} type="number" placeholder="Normering" value={houseForm.norm}
                     onChange={e => setHouseForm({ ...houseForm, norm: e.target.value })} required />
+                  <label style={label}>Åbningstider</label>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
+                    <thead>
+                      <tr style={{ backgroundColor: "#f3f4f6" }}>
+                        <th style={{ ...th, padding: "6px 8px" }}>Dag</th>
+                        <th style={{ ...th, padding: "6px 8px" }}>Åben</th>
+                        <th style={{ ...th, padding: "6px 8px" }}>Start</th>
+                        <th style={{ ...th, padding: "6px 8px" }}>Slut</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {houseWorkingHours.map((wh, i) => (
+                        <tr key={wh.weekDay} style={{ borderBottom: "1px solid #e5e7eb" }}>
+                          <td style={{ ...td, padding: "6px 8px" }}>{dayLabel[wh.weekDay]}</td>
+                          <td style={{ ...td, padding: "6px 8px" }}>
+                            <input type="checkbox" checked={wh.isOpen} onChange={e => {
+                              const updated = [...houseWorkingHours];
+                              updated[i] = { ...updated[i], isOpen: e.target.checked };
+                              setHouseWorkingHours(updated);
+                            }} />
+                          </td>
+                          <td style={{ ...td, padding: "6px 8px" }}>
+                            <input type="text" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" style={{ ...input, padding: "4px 6px", width: "80px" }} value={wh.startWork} onChange={e => {
+                              const updated = [...houseWorkingHours];
+                              updated[i] = { ...updated[i], startWork: e.target.value };
+                              setHouseWorkingHours(updated);
+                            }} />
+                          </td>
+                          <td style={{ ...td, padding: "6px 8px" }}>
+                            <input type="text" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" style={{ ...input, padding: "4px 6px", width: "80px" }} value={wh.endWork} onChange={e => {
+                              const updated = [...houseWorkingHours];
+                              updated[i] = { ...updated[i], endWork: e.target.value };
+                              setHouseWorkingHours(updated);
+                            }} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                   {houseError && <p style={{ color: "red", fontSize: "14px" }}>{houseError}</p>}
                   {houseSuccess && <p style={{ color: "green", fontSize: "14px" }}>{houseSuccess}</p>}
                   <Button variant="primary" type="submit">Gem</Button>
@@ -508,6 +579,45 @@ export default function AdminHomePage() {
                       <label style={label}>Normering</label>
                       <input style={input} type="number" value={editHouseForm.norm}
                         onChange={e => setEditHouseForm({ ...editHouseForm, norm: e.target.value })} />
+                      <label style={label}>Åbningstider</label>
+                      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
+                        <thead>
+                          <tr style={{ backgroundColor: "#f3f4f6" }}>
+                            <th style={{ ...th, padding: "6px 8px" }}>Dag</th>
+                            <th style={{ ...th, padding: "6px 8px" }}>Åben</th>
+                            <th style={{ ...th, padding: "6px 8px" }}>Start</th>
+                            <th style={{ ...th, padding: "6px 8px" }}>Slut</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {editHouseWorkingHours.map((wh, i) => (
+                            <tr key={wh.weekDay} style={{ borderBottom: "1px solid #e5e7eb" }}>
+                              <td style={{ ...td, padding: "6px 8px" }}>{dayLabel[wh.weekDay]}</td>
+                              <td style={{ ...td, padding: "6px 8px" }}>
+                                <input type="checkbox" checked={wh.isOpen} onChange={e => {
+                                  const updated = [...editHouseWorkingHours];
+                                  updated[i] = { ...updated[i], isOpen: e.target.checked };
+                                  setEditHouseWorkingHours(updated);
+                                }} />
+                              </td>
+                              <td style={{ ...td, padding: "6px 8px" }}>
+                                <input type="text" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" style={{ ...input, padding: "4px 6px", width: "80px" }} value={wh.startWork} onChange={e => {
+                                  const updated = [...editHouseWorkingHours];
+                                  updated[i] = { ...updated[i], startWork: e.target.value };
+                                  setEditHouseWorkingHours(updated);
+                                }} />
+                              </td>
+                              <td style={{ ...td, padding: "6px 8px" }}>
+                                <input type="text" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" style={{ ...input, padding: "4px 6px", width: "80px" }} value={wh.endWork} onChange={e => {
+                                  const updated = [...editHouseWorkingHours];
+                                  updated[i] = { ...updated[i], endWork: e.target.value };
+                                  setEditHouseWorkingHours(updated);
+                                }} />
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                       <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
                         <Button variant="primary" type="submit">Gem</Button>
                         <Button variant="secondary" onClick={() => setEditHouse(null)}>Annuller</Button>
@@ -632,7 +742,9 @@ const modalBox: React.CSSProperties = {
   borderRadius: "12px",
   padding: "32px",
   width: "100%",
-  maxWidth: "440px",
+  maxWidth: "520px",
+  maxHeight: "90vh",
+  overflowY: "auto",
   boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
 };
 
@@ -641,7 +753,7 @@ const houseForm2: React.CSSProperties = {
   flexDirection: "column",
   gap: "12px",
   marginTop: "16px",
-  maxWidth: "400px",
+  maxWidth: "520px",
 };
 
 const input: React.CSSProperties = {

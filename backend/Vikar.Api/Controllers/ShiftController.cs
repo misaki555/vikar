@@ -28,7 +28,7 @@ public class ShiftController : ControllerBase
         if (!DateOnly.TryParse(dto.Date, out var date))
             return BadRequest("Date must be yyyy-MM-dd");
 
-        if (!TimeOnly.TryParse(dto.Start, out var start) || !TimeOnly.TryParse(dto.End, out var end))
+        if (!TimeOnly.TryParseExact(dto.Start, "HH:mm", out var start) || !TimeOnly.TryParseExact(dto.End, "HH:mm", out var end))
             return BadRequest("Start/End must be HH:mm");
 
         var staff = await _db.Staff.FindAsync(dto.StaffId);

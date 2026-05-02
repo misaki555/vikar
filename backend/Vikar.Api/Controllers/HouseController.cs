@@ -7,7 +7,6 @@ using Vikar.Api.Models;
 
 namespace Vikar.Api.Controllers;
 
-
 [ApiController]
 [Route("houses")]
 [Authorize(Roles = "Admin")]
@@ -24,15 +23,11 @@ public class HouseController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<HouseDto>>> GetAll()
     {
-        var houses = await _context.Houses.ToListAsync();
-        return Ok(houses.Select(h => new HouseDto
-        {
-            HouseId = h.HouseId,
-            HouseName = h.HouseName,
-            Area = h.Area,
-            Children = h.Children,
-            Norm = h.Norm
-        }));
+        var houses = await _context.Houses
+            .Include(h => h.WorkingHours)
+            .ToListAsync();
+
+        return Ok(houses.Select(h => ToDto(h)));
     }
 
     // POST /houses
@@ -50,30 +45,58 @@ public class HouseController : ControllerBase
         _context.Houses.Add(house);
         await _context.SaveChangesAsync();
 
-        var result = new HouseDto
+        foreach (var wh in dto.WorkingHours)
         {
-            HouseId = house.HouseId,
-            HouseName = house.HouseName,
-            Area = house.Area,
-            Children = house.Children,
-            Norm = house.Norm
-        };
+            if (!Enum.TryParse<WeekDay>(wh.WeekDay, out var day)) continue;
+            _context.WorkingHours.Add(new WorkingHour
+            {
+                HouseId = house.HouseId,
+                WeekDay = day,
+                StartWork = TimeOnly.ParseExact(wh.StartWork, "HH:mm"),
+                EndWork = TimeOnly.ParseExact(wh.EndWork, "HH:mm"),
+                IsOpen = wh.IsOpen
+            });
+        }
+        await _context.SaveChangesAsync();
 
-        return Created($"/houses/{house.HouseId}", result);
+        var created = await _context.Houses.Include(h => h.WorkingHours).FirstAsync(h => h.HouseId == house.HouseId);
+        return Created($"/houses/{house.HouseId}", ToDto(created));
     }
 
     // PUT /houses/{id}
     [HttpPut("{id}")]
     public async Task<ActionResult> Update(int id, CreateHouseDto dto)
     {
-        var house = await _context.Houses.FindAsync(id);
-        if (house == null)
-            return NotFound();
+        var house = await _context.Houses.Include(h => h.WorkingHours).FirstOrDefaultAsync(h => h.HouseId == id);
+        if (house == null) return NotFound();
 
         house.HouseName = dto.HouseName;
         house.Area = dto.Area;
         house.Children = dto.Children;
         house.Norm = dto.Norm;
+
+        foreach (var wh in dto.WorkingHours)
+        {
+            if (!Enum.TryParse<WeekDay>(wh.WeekDay, out var day)) continue;
+            var existing = house.WorkingHours.FirstOrDefault(x => x.WeekDay == day);
+            if (existing != null)
+            {
+                existing.StartWork = TimeOnly.ParseExact(wh.StartWork, "HH:mm");
+                existing.EndWork = TimeOnly.ParseExact(wh.EndWork, "HH:mm");
+                existing.IsOpen = wh.IsOpen;
+            }
+            else
+            {
+                _context.WorkingHours.Add(new WorkingHour
+                {
+                    HouseId = house.HouseId,
+                    WeekDay = day,
+                    StartWork = TimeOnly.ParseExact(wh.StartWork, "HH:mm"),
+                    EndWork = TimeOnly.ParseExact(wh.EndWork, "HH:mm"),
+                    IsOpen = wh.IsOpen
+                });
+            }
+        }
 
         await _context.SaveChangesAsync();
         return NoContent();
@@ -84,11 +107,26 @@ public class HouseController : ControllerBase
     public async Task<ActionResult> Delete(int id)
     {
         var house = await _context.Houses.FindAsync(id);
-        if (house == null)
-            return NotFound();
+        if (house == null) return NotFound();
 
         _context.Houses.Remove(house);
         await _context.SaveChangesAsync();
         return NoContent();
     }
+
+    private static HouseDto ToDto(House h) => new()
+    {
+        HouseId = h.HouseId,
+        HouseName = h.HouseName,
+        Area = h.Area,
+        Children = h.Children,
+        Norm = h.Norm,
+        WorkingHours = h.WorkingHours.Select(wh => new OpenHoursDto
+        {
+            WeekDay = wh.WeekDay.ToString(),
+            StartWork = wh.StartWork.ToString("HH:mm"),
+            EndWork = wh.EndWork.ToString("HH:mm"),
+            IsOpen = wh.IsOpen
+        }).OrderBy(wh => wh.WeekDay).ToList()
+    };
 }

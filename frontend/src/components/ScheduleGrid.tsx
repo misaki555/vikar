@@ -450,7 +450,9 @@ export default function ScheduleGrid() {
             <label style={fieldLabel}>Start Time</label>
             <input
               style={{ ...fieldInput, marginBottom: "16px" }}
-              type="time"
+              type="text"
+              pattern="[0-2][0-9]:[0-5][0-9]"
+              placeholder="HH:MM"
               value={editStart}
               onChange={e => setEditStart(e.target.value)}
             />
@@ -458,7 +460,9 @@ export default function ScheduleGrid() {
             <label style={fieldLabel}>End Time</label>
             <input
               style={{ ...fieldInput, marginBottom: "20px" }}
-              type="time"
+              type="text"
+              pattern="[0-2][0-9]:[0-5][0-9]"
+              placeholder="HH:MM"
               value={editEnd}
               onChange={e => setEditEnd(e.target.value)}
             />
