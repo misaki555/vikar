@@ -27,16 +27,16 @@ function App() {
       <Route path="/" element={<FrontPage />} />
       <Route path="/set-password" element={<SetPasswordPage />} />
 
-      <Route path="/home"             element={<PrivateRoute allowedRoles={["Supervisor", "Staff"]}><HomePage /></PrivateRoute>} />
-      <Route path="/opret-bruger"     element={<PrivateRoute allowedRoles={["Admin"]}><OpretBruger /></PrivateRoute>} />
-      <Route path="/subtitute"        element={<PrivateRoute allowedRoles={["Substitute"]}><SubtitutePage /></PrivateRoute>} />
-      <Route path="/absent-list"      element={<PrivateRoute><AbsencePage /></PrivateRoute>} />
-      <Route path="/admin"            element={<PrivateRoute allowedRoles={["Admin"]}><AdminHomePage /></PrivateRoute>} />
-      <Route path="/admin-home"       element={<PrivateRoute allowedRoles={["Admin"]}><AdminHomePage /></PrivateRoute>} />
-      <Route path="/absence-request"  element={<PrivateRoute><AbsenceRequestPage /></PrivateRoute>} />
-      <Route path="/absence-approvals" element={<PrivateRoute><AbsenceApprovalsPage /></PrivateRoute>} />
-      <Route path="/staff"            element={<PrivateRoute><StaffPage /></PrivateRoute>} />
-      <Route path="/my-requests"      element={<PrivateRoute><MyAbsenceRequestsPage /></PrivateRoute>} />
+      <Route path="/home"              element={<PrivateRoute allowedRoles={["Supervisor"]}><HomePage /></PrivateRoute>} />
+      <Route path="/subtitute"         element={<PrivateRoute allowedRoles={["Substitute"]}><SubtitutePage /></PrivateRoute>} />
+      <Route path="/staff"             element={<PrivateRoute allowedRoles={["Staff"]}><StaffPage /></PrivateRoute>} />
+      <Route path="/admin"             element={<PrivateRoute allowedRoles={["Admin"]}><AdminHomePage /></PrivateRoute>} />
+      <Route path="/admin-home"        element={<PrivateRoute allowedRoles={["Admin"]}><AdminHomePage /></PrivateRoute>} />
+      <Route path="/opret-bruger"      element={<PrivateRoute allowedRoles={["Admin"]}><OpretBruger /></PrivateRoute>} />
+      <Route path="/absent-list"       element={<PrivateRoute allowedRoles={["Supervisor"]}><AbsencePage /></PrivateRoute>} />
+      <Route path="/absence-approvals" element={<PrivateRoute allowedRoles={["Supervisor"]}><AbsenceApprovalsPage /></PrivateRoute>} />
+      <Route path="/absence-request"   element={<PrivateRoute allowedRoles={["Staff", "Substitute"]}><AbsenceRequestPage /></PrivateRoute>} />
+      <Route path="/my-requests"       element={<PrivateRoute allowedRoles={["Staff", "Substitute"]}><MyAbsenceRequestsPage /></PrivateRoute>} />
     </Routes>
   );
 }
