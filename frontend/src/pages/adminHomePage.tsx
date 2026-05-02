@@ -13,6 +13,7 @@ interface UserItem {
   lastName?: string;
   houseId?: number;
   houseName?: string;
+  contractHours?: number;
 }
 
 interface HouseItem {
@@ -42,7 +43,7 @@ export default function AdminHomePage() {
   const [filterText, setFilterText] = useState("");         // what admin types in the search box
   const [sortBy, setSortBy] = useState<"name" | "role">("name");
   const [editUser, setEditUser] = useState<UserItem | null>(null);  // which user has the edit modal open
-  const [editForm, setEditForm] = useState({ firstName: "", lastName: "", houseId: "" });
+  const [editForm, setEditForm] = useState({ firstName: "", lastName: "", houseId: "", contractHours: "" });
 
   const token = localStorage.getItem("token");
   const email = localStorage.getItem("email") ?? "";
@@ -76,6 +77,7 @@ export default function AdminHomePage() {
       firstName: user.firstName ?? "",
       lastName: user.lastName ?? "",
       houseId: user.houseId?.toString() ?? "",
+      contractHours: user.contractHours?.toString() ?? "",
     });
   };
 
@@ -90,6 +92,7 @@ export default function AdminHomePage() {
         firstName: editForm.firstName,
         lastName: editForm.lastName,
         houseId: editForm.houseId ? Number(editForm.houseId) : null,
+        contractHours: editForm.contractHours ? Number(editForm.contractHours) : null,
       }),
     });
     setEditUser(null);   // close modal
@@ -124,7 +127,7 @@ export default function AdminHomePage() {
 
   // Create user form
   const [showUserForm, setShowUserForm] = useState(false);
-  const [userForm, setUserForm] = useState({ firstName: "", lastName: "", email: "", role: 1 });
+  const [userForm, setUserForm] = useState({ firstName: "", lastName: "", email: "", role: 1, contractHours: 0 });
   const [userError, setUserError] = useState("");
   const [userMessage, setUserMessage] = useState("");
 
@@ -146,7 +149,7 @@ export default function AdminHomePage() {
         return;
       }
       setUserMessage("Invitation sendt til " + userForm.email);
-      setUserForm({ firstName: "", lastName: "", email: "", role: 1 });
+      setUserForm({ firstName: "", lastName: "", email: "", role: 1, contractHours: 0 });
       fetchUsers();
     } catch {
       setUserError("Frontend kunne ikke kontakte backend");
@@ -325,6 +328,13 @@ export default function AdminHomePage() {
                     <option value={2}>Staff</option>
                     <option value={3}>Substitute</option>
                   </select>
+                  {userForm.role !== 0 && (
+                    <>
+                      <label style={label}>Kontrakttimer</label>
+                      <input style={input} type="number" min={0} value={userForm.contractHours}
+                        onChange={e => setUserForm({ ...userForm, contractHours: Number(e.target.value) })} />
+                    </>
+                  )}
                   {userError && <p style={{ color: "red", fontSize: "14px" }}>{userError}</p>}
                   {userMessage && <p style={{ color: "green", fontSize: "14px" }}>{userMessage}</p>}
                   <Button variant="primary" type="submit">Gem</Button>
@@ -383,8 +393,7 @@ export default function AdminHomePage() {
                       <label style={label}>Efternavn</label>
                       <input style={input} value={editForm.lastName} onChange={e => setEditForm({ ...editForm, lastName: e.target.value })} />
 
-                      {/* House dropdown — only Staff and Supervisor can be assigned to a house */}
-                      {(editUser.role === "Staff" || editUser.role === "Supervisor") && (
+                      {editUser.role !== "Admin" && (
                         <>
                           <label style={label}>Hus</label>
                           <select style={input} value={editForm.houseId} onChange={e => setEditForm({ ...editForm, houseId: e.target.value })}>
@@ -393,6 +402,9 @@ export default function AdminHomePage() {
                               <option key={h.houseId} value={h.houseId}>{h.houseName}</option>
                             ))}
                           </select>
+                          <label style={label}>Kontrakttimer</label>
+                          <input style={input} type="number" min={0} value={editForm.contractHours}
+                            onChange={e => setEditForm({ ...editForm, contractHours: e.target.value })} />
                         </>
                       )}
 

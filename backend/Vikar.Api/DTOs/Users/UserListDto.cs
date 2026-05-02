@@ -10,4 +10,5 @@ public class UserListDto
     public string? LastName { get; set; }
     public int? HouseId { get; set; }
     public string? HouseName { get; set; }
+    public int? ContractHours { get; set; }
 }

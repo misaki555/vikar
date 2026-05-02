@@ -128,7 +128,7 @@ public async Task<ActionResult> Register(RegisterDto dto)
         UserId = user.Id,
         FirstName = dto.FirstName,
         LastName = dto.LastName,
-        ContractHours = 0
+        ContractHours = dto.ContractHours
     });
     await _context.SaveChangesAsync();
 

@@ -79,7 +79,8 @@ public class UsersController : ControllerBase
                 FirstName = staff?.FirstName,
                 LastName = staff?.LastName,
                 HouseId = staff?.HouseId,
-                HouseName = staff?.House?.HouseName
+                HouseName = staff?.House?.HouseName,
+                ContractHours = staff?.ContractHours
             });
         }
 
@@ -104,6 +105,7 @@ public class UsersController : ControllerBase
         staff.FirstName = dto.FirstName ?? staff.FirstName;
         staff.LastName = dto.LastName ?? staff.LastName;
         staff.HouseId = dto.HouseId;
+        if (dto.ContractHours.HasValue) staff.ContractHours = dto.ContractHours.Value;
 
         await _context.SaveChangesAsync();
 
