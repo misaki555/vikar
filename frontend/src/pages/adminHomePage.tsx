@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import { fonts } from "../styles/theme";
@@ -37,8 +36,6 @@ type TabType = "users" | "houses";
 
 export default function AdminHomePage() {
   const [activeTab, setActiveTab] = useState<TabType>("users");
-  const navigate = useNavigate();
-
   // User list state
   const [users, setUsers] = useState<UserItem[]>([]);
   const [houses, setHouses] = useState<HouseItem[]>([]);
@@ -125,7 +122,38 @@ export default function AdminHomePage() {
       return nameA.localeCompare(nameB);
     });
 
-  // House filter/sort 
+  // Create user form
+  const [showUserForm, setShowUserForm] = useState(false);
+  const [userForm, setUserForm] = useState({ firstName: "", lastName: "", email: "", role: 1 });
+  const [userError, setUserError] = useState("");
+  const [userMessage, setUserMessage] = useState("");
+
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setUserError("");
+    setUserMessage("");
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(userForm),
+      });
+      const text = await response.text();
+      let data: any = null;
+      try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+      if (!response.ok) {
+        setUserError(typeof data === "string" ? data : data?.message || `Fejl (${response.status})`);
+        return;
+      }
+      setUserMessage("Invitation sendt til " + userForm.email);
+      setUserForm({ firstName: "", lastName: "", email: "", role: 1 });
+      fetchUsers();
+    } catch {
+      setUserError("Frontend kunne ikke kontakte backend");
+    }
+  };
+
+  // House filter/sort
   const [houseFilterText, setHouseFilterText] = useState("");
   const [houseSortBy, setHouseSortBy] = useState<"name" | "area" | "children" | "norm">("name");
 
@@ -274,10 +302,36 @@ export default function AdminHomePage() {
             <div style={{ padding: "8px" }}>
 
               <div style={{ marginBottom: "12px", textAlign: "left" }}>
-                <Button variant="primary" onClick={() => navigate("/opret-bruger")}>Opret bruger</Button>
+                <Button variant="primary" onClick={() => { setShowUserForm(!showUserForm); setUserError(""); setUserMessage(""); }}>
+                  {showUserForm ? "Annuller" : "Opret bruger"}
+                </Button>
               </div>
 
-              <div style={{ display: "flex", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>
+              {showUserForm && (
+                <form onSubmit={handleCreateUser} style={houseForm2}>
+                  <label style={label}>Fornavn</label>
+                  <input style={input} value={userForm.firstName} placeholder="Fornavn"
+                    onChange={e => setUserForm({ ...userForm, firstName: e.target.value })} required />
+                  <label style={label}>Efternavn</label>
+                  <input style={input} value={userForm.lastName} placeholder="Efternavn"
+                    onChange={e => setUserForm({ ...userForm, lastName: e.target.value })} required />
+                  <label style={label}>Email</label>
+                  <input style={input} type="email" value={userForm.email} placeholder="Email"
+                    onChange={e => setUserForm({ ...userForm, email: e.target.value })} required />
+                  <label style={label}>Rolle</label>
+                  <select style={input} value={userForm.role} onChange={e => setUserForm({ ...userForm, role: Number(e.target.value) })}>
+                    <option value={0}>Admin</option>
+                    <option value={1}>Supervisor</option>
+                    <option value={2}>Staff</option>
+                    <option value={3}>Substitute</option>
+                  </select>
+                  {userError && <p style={{ color: "red", fontSize: "14px" }}>{userError}</p>}
+                  {userMessage && <p style={{ color: "green", fontSize: "14px" }}>{userMessage}</p>}
+                  <Button variant="primary" type="submit">Gem</Button>
+                </form>
+              )}
+
+              <div style={{ display: "flex", gap: "12px", marginBottom: "16px", marginTop: showUserForm ? "24px" : "0", flexWrap: "wrap" }}>
                 <input
                   style={{ ...input, flex: 1, minWidth: "200px" }}
                   placeholder="Søg på navn eller email..."

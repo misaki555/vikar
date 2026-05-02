@@ -20,17 +20,20 @@ public class AuthController : ControllerBase
     private readonly IConfiguration _configuration;
     private readonly IEmailService _emailService;
     private readonly AppDbContext _context;
+    private readonly ILogger<AuthController> _logger;
 
     public AuthController(
         UserManager<User> userManager,
         IConfiguration configuration,
         IEmailService emailService,
-        AppDbContext context)
+        AppDbContext context,
+        ILogger<AuthController> logger)
     {
         _userManager = userManager;
         _configuration = configuration;
         _emailService = emailService;
         _context = context;
+        _logger = logger;
     }
 
     // POST /auth/login
@@ -131,16 +134,22 @@ public async Task<ActionResult> Register(RegisterDto dto)
 
     var inviteLink = $"http://localhost:5173/set-password?token={inviteToken}";
 
-    await _emailService.SendEmailAsync(
-        dto.Email,
-        "Invitation til Vikar System",
-        $@" 
-        <p>Hej</p>
-        <p>Du er blevet inviteret til Vikar System som <strong>{dto.Role}</strong>.</p>
-        <p>Klik på linket her for at oprette dit password:</p>
-        <p><a href='{inviteLink}'>Opret password</a></p>
-        <p>Linket udløber om 48 timer.</p>"
-    );
+    _logger.LogInformation(">>> INVITE LINK for {Email}: {Link}", dto.Email, inviteLink);
+
+    var isDevelopment = _configuration["ASPNETCORE_ENVIRONMENT"] == "Development";
+    if (!isDevelopment)
+    {
+        await _emailService.SendEmailAsync(
+            dto.Email,
+            "Invitation til Vikar System",
+            $@"
+            <p>Hej</p>
+            <p>Du er blevet inviteret til Vikar System som <strong>{dto.Role}</strong>.</p>
+            <p>Klik på linket her for at oprette dit password:</p>
+            <p><a href='{inviteLink}'>Opret password</a></p>
+            <p>Linket udløber om 48 timer.</p>"
+        );
+    }
  
 
     // 5. Return invite token
