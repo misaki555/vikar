@@ -63,6 +63,13 @@ type EditShiftModalState = {
   currentEnd: string;
 } | null;
 
+type HouseEditState = {
+  houseId: number;
+  houseName: string;
+  children: number;
+  norm: number;
+} | null;
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function ScheduleGrid() {
@@ -76,6 +83,9 @@ export default function ScheduleGrid() {
   const [editStart, setEditStart] = useState("");
   const [editEnd, setEditEnd] = useState("");
   const [applyToFuture, setApplyToFuture] = useState(false);
+  const [houseEdit, setHouseEdit] = useState<HouseEditState>(null);
+  const [editChildren, setEditChildren] = useState(0);
+  const [editNorm, setEditNorm] = useState(0);
 
 
   const openNoteModal = (houseId: number, houseName: string, date: string, currentNote: string) => {
@@ -128,6 +138,30 @@ export default function ScheduleGrid() {
     setEditEnd(currentEnd);
     setApplyToFuture(false);
     setEditShiftModal({ shiftId, staffName, houseName, date, currentStart, currentEnd });
+  };
+
+  const openHouseEdit = (house: HouseSchedule) => {
+    setEditChildren(house.childrenCount);
+    setEditNorm(house.norm);
+    setHouseEdit({ houseId: house.id, houseName: house.name, children: house.childrenCount, norm: house.norm });
+  };
+
+  const handleSaveHouse = async () => {
+    if (!houseEdit) return;
+    if (editChildren < 0 || editNorm < 1) {
+      alert("Børn kan ikke være negativt og normering skal være mindst 1");
+      return;
+    }
+    try {
+      await api.patch(`/houses/${houseEdit.houseId}`, {
+        children: editChildren,
+        norm: editNorm,
+      });
+      setHouseEdit(null);
+      fetchSchedule(currentWeekStart);
+    } catch {
+      alert("Kunne ikke gemme ændringer");
+    }
   };
 
   const handleSaveShiftHours = async () => {
@@ -329,6 +363,7 @@ export default function ScheduleGrid() {
             onRemoveAbsence={handleRemoveAbsence}
             onOpenNote={openNoteModal}
             onEditShift={openEditShiftModal}
+            onOpenHouseEdit={() => openHouseEdit(house)}
           />
         ))}
       </div>
@@ -492,6 +527,52 @@ export default function ScheduleGrid() {
         </div>
       )}
 
+      {houseEdit && (
+        <div style={overlay}>
+          <div style={modal}>
+            <button style={modalClose} onClick={() => setHouseEdit(null)}>✕</button>
+            <h3 style={modalTitle}>Rediger — {houseEdit.houseName}</h3>
+            <p style={{ ...modalSub, marginBottom: "20px" }}>
+              Opdater antal børn og normering
+            </p>
+
+            <label style={fieldLabel}>Antal børn</label>
+            <input
+              style={{ ...fieldInput, marginBottom: "16px" }}
+              type="number"
+              min={0}
+              value={editChildren}
+              onChange={e => setEditChildren(Math.max(0, Number(e.target.value)))}
+            />
+
+            <label style={fieldLabel}>Normering (børn pr. voksen)</label>
+            <input
+              style={{ ...fieldInput, marginBottom: "8px" }}
+              type="number"
+              min={1}
+              value={editNorm}
+              onChange={e => setEditNorm(Math.max(1, Number(e.target.value)))}
+            />
+
+            <p style={{ fontSize: "12px", color: colors.textMid, margin: "0 0 20px" }}>
+              Krævet personale: {editNorm > 0 ? Math.ceil(editChildren / editNorm) : 0}
+            </p>
+
+            <div style={{ display: "flex", gap: "10px" }}>
+              <button
+                style={{ ...primaryBtn, backgroundColor: colors.white, color: colors.textDark, border: `1px solid ${colors.border}` }}
+                onClick={() => setHouseEdit(null)}
+              >
+                Annuller
+              </button>
+              <button style={primaryBtn} onClick={handleSaveHouse}>
+                Gem ændringer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
 
     </div>
   );
@@ -500,7 +581,7 @@ export default function ScheduleGrid() {
 // ─── House rows ───────────────────────────────────────────────────────────────
 
 function HouseRows({
-  house, weekStart, collapsed, onToggle, onMarkAbsent, onOpenSubPicker, onRemoveExtraCoverage, onRemoveAbsence, onOpenNote, onEditShift
+  house, weekStart, collapsed, onToggle, onMarkAbsent, onOpenSubPicker, onRemoveExtraCoverage, onRemoveAbsence, onOpenNote, onEditShift, onOpenHouseEdit
 }: {
   house: HouseSchedule;
   weekStart: string;
@@ -511,7 +592,8 @@ function HouseRows({
   onRemoveExtraCoverage: (shiftId: number) => void;
     onRemoveAbsence: (absenceId: number) => void;
     onOpenNote: (houseId: number, houseName: string, date: string, currentNote: string) => void;
-  onEditShift: (shiftId: number, staffName: string, houseName: string, date: string, start: string, end: string) => void;
+    onEditShift: (shiftId: number, staffName: string, houseName: string, date: string, start: string, end: string) => void;
+    onOpenHouseEdit: () => void;
 
 
 }) {
@@ -535,7 +617,13 @@ function HouseRows({
         <span style={houseMeta}>{house.hours}</span>
         <span style={houseMeta}>{house.staffCount} staff</span>
         <span style={houseMeta}>{house.childrenCount} børn</span>
-        <span style={{ marginLeft: "auto", cursor: "pointer" }}>⚙</span>
+        <span
+          style={{ marginLeft: "auto", cursor: "pointer", fontSize: "16px" }}
+          title="Rediger hus"
+          onClick={onOpenHouseEdit}
+        >
+          ⚙
+        </span>
       </div>
 
       {!collapsed && (

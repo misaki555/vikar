@@ -9,7 +9,7 @@ namespace Vikar.Api.Controllers;
 
 [ApiController]
 [Route("houses")]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,Supervisor")]
 public class HouseController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -129,4 +129,28 @@ public class HouseController : ControllerBase
             IsOpen = wh.IsOpen
         }).OrderBy(wh => wh.WeekDay).ToList()
     };
+
+    // PATCH /houses/{id}
+    // Only updates Children and Norm — used by the schedule grid supervisor view
+    [HttpPatch("{id}")]
+    public async Task<ActionResult> PatchHouse(int id, [FromBody] PatchHouseDto dto)
+    {
+        var house = await _context.Houses.FindAsync(id);
+        if (house == null) return NotFound();
+
+        if (dto.Children.HasValue)
+        {
+            if (dto.Children.Value < 0) return BadRequest("Children cannot be negative");
+            house.Children = dto.Children.Value;
+        }
+
+        if (dto.Norm.HasValue)
+        {
+            if (dto.Norm.Value < 1) return BadRequest("Norm must be at least 1");
+            house.Norm = dto.Norm.Value;
+        }
+
+        await _context.SaveChangesAsync();
+        return Ok(new { message = "House updated" });
+    }
 }
