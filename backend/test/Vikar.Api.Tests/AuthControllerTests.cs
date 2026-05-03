@@ -2,6 +2,7 @@ using Xunit;
 using Moq;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Vikar.Api.Controllers;
 using Vikar.Api.Models;
 using Vikar.Api.DTOs.Auth;
@@ -24,7 +25,6 @@ public class AuthControllerTests
     [Fact]
     public async Task Login_ReturnsUnauthorized_WhenUserDoesNotExist()
     {
-        // Arrange
         var userManagerMock = GetUserManagerMock();
         userManagerMock
             .Setup(x => x.FindByEmailAsync(It.IsAny<string>()))
@@ -32,17 +32,20 @@ public class AuthControllerTests
 
         var configMock = new Mock<IConfiguration>();
         var emailMock = new Mock<IEmailService>();
+        var loggerMock = new Mock<ILogger<AuthController>>();
 
         var options = new DbContextOptionsBuilder<AppDbContext>()
-        .UseInMemoryDatabase(databaseName: "TestDb")
-        .Options;
+            .UseInMemoryDatabase(databaseName: "TestDb_1")
+            .Options;
 
         var context = new AppDbContext(options);
+
         var controller = new AuthController(
             userManagerMock.Object,
             configMock.Object,
             emailMock.Object,
-            context
+            context,
+            loggerMock.Object
         );
 
         var dto = new LoginDto
@@ -51,17 +54,14 @@ public class AuthControllerTests
             Password = "password1234"
         };
 
-        // Act
         var result = await controller.Login(dto);
 
-        // Assert
         Assert.IsType<UnauthorizedObjectResult>(result.Result);
     }
 
     [Fact]
     public async Task Login_ReturnsUnauthorized_WhenPasswordIsWrong()
     {
-        // Arrange
         var userManagerMock = GetUserManagerMock();
 
         var user = new User
@@ -80,10 +80,11 @@ public class AuthControllerTests
 
         var configMock = new Mock<IConfiguration>();
         var emailMock = new Mock<IEmailService>();
+        var loggerMock = new Mock<ILogger<AuthController>>();
 
         var options = new DbContextOptionsBuilder<AppDbContext>()
-        .UseInMemoryDatabase(databaseName: "TestDb")
-        .Options;
+            .UseInMemoryDatabase(databaseName: "TestDb_2")
+            .Options;
 
         var context = new AppDbContext(options);
 
@@ -91,8 +92,8 @@ public class AuthControllerTests
             userManagerMock.Object,
             configMock.Object,
             emailMock.Object,
-            context
-            
+            context,
+            loggerMock.Object
         );
 
         var dto = new LoginDto
@@ -101,17 +102,14 @@ public class AuthControllerTests
             Password = "wrongpassword"
         };
 
-        // Act
         var result = await controller.Login(dto);
 
-        // Assert
         Assert.IsType<UnauthorizedObjectResult>(result.Result);
     }
 
     [Fact]
     public async Task Login_ReturnsOk_WhenCredentialsAreValid()
     {
-        // Arrange
         var userManagerMock = GetUserManagerMock();
 
         var user = new User
@@ -134,22 +132,16 @@ public class AuthControllerTests
             .ReturnsAsync(new List<string> { "Admin" });
 
         var configMock = new Mock<IConfiguration>();
-        configMock
-            .Setup(x => x["Jwt:Secret"])
-            .Returns("supersecretkeysupersecretkey1234");
-        configMock
-            .Setup(x => x["Jwt:Issuer"])
-            .Returns("test");
-
-        configMock
-            .Setup(x => x["Jwt:Audience"])
-            .Returns("test");
+        configMock.Setup(x => x["Jwt:Secret"]).Returns("supersecretkeysupersecretkey1234");
+        configMock.Setup(x => x["Jwt:Issuer"]).Returns("test");
+        configMock.Setup(x => x["Jwt:Audience"]).Returns("test");
 
         var emailMock = new Mock<IEmailService>();
+        var loggerMock = new Mock<ILogger<AuthController>>();
 
         var options = new DbContextOptionsBuilder<AppDbContext>()
-        .UseInMemoryDatabase(databaseName: "TestDb")
-        .Options;
+            .UseInMemoryDatabase(databaseName: "TestDb_3")
+            .Options;
 
         var context = new AppDbContext(options);
 
@@ -157,7 +149,8 @@ public class AuthControllerTests
             userManagerMock.Object,
             configMock.Object,
             emailMock.Object,
-            context
+            context,
+            loggerMock.Object
         );
 
         var dto = new LoginDto
@@ -166,10 +159,8 @@ public class AuthControllerTests
             Password = "correct12"
         };
 
-        // Act
         var result = await controller.Login(dto);
 
-        // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
         Assert.NotNull(okResult.Value);
     }
