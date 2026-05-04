@@ -46,7 +46,7 @@ jobs:
 
       - name: Run tests
         run: dotnet test --no-build --verbosity normal
-        working-directory: backend/Vikar.Api.Tests
+        working-directory: backend/test/Vikar.Api.Tests
         env:
           ConnectionStrings__DefaultConnection: "Host=localhost;Database=vikar_test;Username=vikar;Password=testpassword"
           Jwt__Secret: "CHANGE_ME_USE_ENV_VAR_minimum_32_characters_long"
