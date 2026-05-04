@@ -72,6 +72,6 @@ jobs:
         working-directory: frontend
 
       - name: Run Jest tests
-        run: npm test -- --watchAll=false --verbose
+        run: npx jest --config frontend/jest.config.cjs --watchAll=false --verbose
         working-directory: frontend
         
