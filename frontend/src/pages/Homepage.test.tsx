@@ -1,29 +1,34 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import HomePage from "./homepage";
 
-describe("HomePage", () => {
-  it("renders the dashboard title", () => {
-    render(
-      <MemoryRouter>
-        <HomePage />
-      </MemoryRouter>
-    );
 
-    const title = screen.getByText(/Daycare Schedule Manager/i);
-    expect(title).toBeInTheDocument();
-  });
-});
-
-it("switches to Subs tab when clicking 'Vikarer'", () => {
+const renderPage = () =>
   render(
     <MemoryRouter>
       <HomePage />
     </MemoryRouter>
   );
 
-  const subsTab = screen.getByText("Vikarer");
-  fireEvent.click(subsTab);
+describe("HomePage", () => {
+  it("renders the dashboard title", async () => {
+    renderPage();
 
-  expect(screen.getByText("Vikar oversigt")).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Daycare Schedule Manager/i)
+    ).toBeInTheDocument();
+  });
+
+  it("switches to Subs tab when clicking Vikarer", async () => {
+    renderPage();
+
+    const tabs = screen.getAllByText("Vikarer");
+    const tab = tabs[1]; // the tab, not the stat card
+
+    fireEvent.click(tab);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Vikar oversigt/i)).toBeInTheDocument();
+    });
+  });
 });
