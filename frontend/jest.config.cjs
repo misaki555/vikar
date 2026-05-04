@@ -2,7 +2,8 @@ module.exports = {
     preset: "ts-jest",
     testEnvironment: "jsdom",
     testMatch: ["<rootDir>/src/**/*.test.ts?(x)"],
-    setupFiles: ["<rootDir>/src/setupTests.ts"],
+
+    setupFilesAfterEnv: ["<rootDir>/src/setupTests.ts"],
 
     globals: {
         "ts-jest": {
