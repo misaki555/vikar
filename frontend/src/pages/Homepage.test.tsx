@@ -1,33 +1,76 @@
+import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import type { MockedFunction } from "jest-mock";
 import HomePage from "./homepage";
 
-
-const renderPage = () =>
-  render(
-    <MemoryRouter>
-      <HomePage />
-    </MemoryRouter>
-  );
+// Mock child components så testen kun handler om HomePage og er stabil.
+// Vi matcher main's forventning: "Ingen vikarer fundet"
+jest.mock("../components/ScheduleGrid", () => () => <div>ScheduleGrid</div>);
+jest.mock("../components/Subslist", () => () => <div>Ingen vikarer fundet</div>);
 
 describe("HomePage", () => {
+  let fetchMock: MockedFunction<typeof fetch>;
+  const originalFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    fetchMock = jest.fn(async (input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : input.toString();
+
+      if (url.includes("/api/users/stats")) {
+        return {
+          ok: true,
+          json: async () => ({ houses: 1, staff: 2, subs: 3 }),
+        } as Response;
+      }
+
+      if (url.includes("/api/absences/pending")) {
+        return {
+          ok: true,
+          json: async () => ([]),
+        } as Response;
+      }
+
+      return {
+        ok: true,
+        json: async () => ({}),
+      } as Response;
+    }) as unknown as MockedFunction<typeof fetch>;
+
+    globalThis.fetch = fetchMock;
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    jest.restoreAllMocks();
+  });
+
+  const renderPage = () =>
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>
+    );
+
   it("renders the dashboard title", async () => {
     renderPage();
 
-    expect(
-      await screen.findByText(/Daycare Schedule Manager/i)
-    ).toBeInTheDocument();
+    // Vent på at useEffect-fetchen er startet (undgår act-warnings)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+
+    expect(screen.getByText(/Daycare Schedule Manager/i)).toBeInTheDocument();
   });
 
   it("switches to Subs tab when clicking Vikarer", async () => {
     renderPage();
 
-    const tab = screen.getByText("Vikarer", { selector: "div" });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
 
+    const tab = screen.getByText("Vikarer", { selector: "div" });
     fireEvent.click(tab);
 
-    await waitFor(() => {
-      expect(screen.getByText(/Ingen vikarer fundet/i)).toBeInTheDocument();
-    });
+    // Matcher main-forventningen
+    expect(await screen.findByText(/Ingen vikarer fundet/i)).toBeInTheDocument();
   });
 });
