@@ -72,5 +72,6 @@ jobs:
         working-directory: frontend
 
       - name: Run Jest tests
-        run: npm test -- --watchAll=false --verbose
+        run: npm test -- --watchAll=false --verbose //comment
         working-directory: frontend
+        
