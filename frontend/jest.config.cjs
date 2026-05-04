@@ -1,31 +1,25 @@
 module.exports = {
-    testEnvironment: "jsdom",
-    testEnvironmentOptions: {
-        url: "http://localhost/",
-    },
-    testMatch: ["<rootDir>/src/**/*.test.ts?(x)"],
-<<<<<<< HEAD
+  testEnvironment: "jsdom",
+  testEnvironmentOptions: {
+    url: "http://localhost/",
+  },
+  testMatch: ["<rootDir>/src/**/*.test.ts?(x)"],
 
-    setupFilesAfterEnv: ["<rootDir>/src/setupTests.ts"],
+  // Kører før tests/imports (TextEncoder osv.)
+  setupFiles: ["<rootDir>/jest.polyfills.cjs"],
 
-    globals: {
-        "ts-jest": {
-            tsconfig: "<rootDir>/tsconfig.jest.json",
-            diagnostics: false
-        }
-    }
-=======
-    setupFiles: ["<rootDir>/jest.polyfills.cjs"],
-    setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
-    transform: {
-        "^.+\\.(ts|tsx)$": [
-            "ts-jest",
-            {
-                tsconfig: "<rootDir>/tsconfig.jest.json",
-                diagnostics: false,
-            },
-        ],
-    },
-    moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json"],
->>>>>>> 15e8537 (Add Jest setup and tests for HomePage and FrontPage)
+  // Kører efter test framework er loaded
+  setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
+
+  transform: {
+    "^.+\\.(ts|tsx)$": [
+      "ts-jest",
+      {
+        tsconfig: "<rootDir>/tsconfig.jest.json",
+        diagnostics: false,
+      },
+    ],
+  },
+
+  moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json"],
 };

@@ -57,7 +57,12 @@ describe("HomePage", () => {
     renderPage();
 
     // Vent på at useEffect-fetchen er startet (undgår act-warnings)
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => {
+      const urls = fetchMock.mock.calls.map((c) => String(c[0]));
+      expect(urls).toEqual(
+        expect.arrayContaining(["/api/users/stats", "/api/absences/pending"])
+      );
+    });
 
     expect(screen.getByText(/Daycare Schedule Manager/i)).toBeInTheDocument();
   });
@@ -65,7 +70,12 @@ describe("HomePage", () => {
   it("switches to Subs tab when clicking Vikarer", async () => {
     renderPage();
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => {
+      const urls = fetchMock.mock.calls.map((c) => String(c[0]));
+      expect(urls).toEqual(
+        expect.arrayContaining(["/api/users/stats", "/api/absences/pending"])
+      );
+    });
 
     const tab = screen.getByText("Vikarer", { selector: "div" });
     fireEvent.click(tab);
