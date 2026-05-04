@@ -22,13 +22,12 @@ describe("HomePage", () => {
   it("switches to Subs tab when clicking Vikarer", async () => {
     renderPage();
 
-    const tabs = screen.getAllByText("Vikarer");
-    const tab = tabs[1]; // the tab, not the stat card
+    const tab = screen.getByText("Vikarer", { selector: "div" });
 
     fireEvent.click(tab);
 
     await waitFor(() => {
-      expect(screen.getByText(/Vikar oversigt/i)).toBeInTheDocument();
+      expect(screen.getByText(/Ingen vikarer fundet/i)).toBeInTheDocument();
     });
   });
 });
