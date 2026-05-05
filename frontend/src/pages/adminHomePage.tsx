@@ -214,9 +214,10 @@ export default function AdminHomePage() {
       children: house.children?.toString() ?? "",
       norm: house.norm?.toString() ?? "",
     });
+    const dayOrder = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
     setEditHouseWorkingHours(
       house.workingHours && house.workingHours.length > 0
-        ? house.workingHours
+        ? [...house.workingHours].sort((a, b) => dayOrder.indexOf(a.weekDay) - dayOrder.indexOf(b.weekDay))
         : defaultWorkingHours()
     );
   };
