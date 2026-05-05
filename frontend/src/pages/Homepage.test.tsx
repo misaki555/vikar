@@ -64,7 +64,7 @@ describe("HomePage", () => {
       );
     });
 
-    expect(screen.getByText(/Daycare Schedule Manager/i)).toBeInTheDocument();
+    expect(screen.getByText(/Børnehave skema planlægger/i)).toBeInTheDocument();
   });
 
   it("switches to Subs tab when clicking Vikarer", async () => {
