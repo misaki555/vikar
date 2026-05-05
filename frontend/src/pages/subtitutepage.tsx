@@ -21,11 +21,11 @@ interface MyShift {
 type TabType = "schedule" | "timesheets";
 
 const weekDays = [
-  { label: "Monday", short: "Mon", offset: 0 },
-  { label: "Tuesday", short: "Tue", offset: 1 },
-  { label: "Wednesday", short: "Wed", offset: 2 },
-  { label: "Thursday", short: "Thu", offset: 3 },
-  { label: "Friday", short: "Fri", offset: 4 },
+  { label: "Mandag", short: "Man", offset: 0 },
+  { label: "Tirsdag", short: "Tir", offset: 1 },
+  { label: "Onsdag", short: "Ons", offset: 2 },
+  { label: "Torsdag", short: "Tor", offset: 3 },
+  { label: "Fredag", short: "Fre", offset: 4 },
 ];
 
 function addDays(dateString: string, days: number) {
@@ -173,9 +173,9 @@ export default function SubtitutePage() {
         <div style={header}>
           <div>
             <h1 style={title}>
-              Welcome{displayName ? `, ${displayName}` : ""}
+              Velkommen{displayName ? `, ${displayName}` : ""}
             </h1>
-            <p style={subtitle}>Your Daycare Schedule</p>
+            <p style={subtitle}>Din vagtplan</p>
           </div>
 
           <div style={headerActions}>
@@ -195,17 +195,17 @@ export default function SubtitutePage() {
 
         <div style={grid}>
           <Card style={statCard}>
-            <p style={statTitle}>Upcoming Shifts</p>
+            <p style={statTitle}>Kommende vagter</p>
             <p style={statNumber}>{shifts.length}</p>
           </Card>
 
           <Card style={statCard}>
-            <p style={statTitle}>This Week</p>
+            <p style={statTitle}>Vagter i denne uge</p>
             <p style={statNumber}>{shifts.length}</p>
           </Card>
 
           <Card style={statCard}>
-            <p style={statTitle}>Completed</p>
+            <p style={statTitle}>Færdiggjort</p>
             <p style={statNumber}>0</p>
           </Card>
         </div>
@@ -231,7 +231,7 @@ export default function SubtitutePage() {
             </div>
 
             <Button variant="secondary" onClick={goCurrentWeek}>
-              📅 Today
+              📅 I dag
             </Button>
           </div>
 
@@ -239,7 +239,7 @@ export default function SubtitutePage() {
             <>
               <div style={weekNavBox}>
                 <Button variant="secondary" onClick={goPreviousWeek}>
-                  ‹ Previous Week
+                  ‹ Sidste uge
                 </Button>
 
                 <strong>
@@ -247,7 +247,7 @@ export default function SubtitutePage() {
                 </strong>
 
                 <Button variant="secondary" onClick={goNextWeek}>
-                  Next Week ›
+                  Næste uge ›
                 </Button>
               </div>
 

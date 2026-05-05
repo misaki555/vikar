@@ -11,8 +11,8 @@ function getDayLabels(weekStart: string) {
     const date = new Date(monday);
     date.setDate(monday.getDate() + i);
     return {
-      label: date.toLocaleDateString("en-GB", { weekday: "long" }),
-      sub: date.toLocaleDateString("en-GB", { month: "short", day: "numeric" }),
+      label: date.toLocaleDateString("da-DK", { weekday: "long" }),
+      sub: date.toLocaleDateString("da-DK", { month: "short", day: "numeric" }),
     };
   });
 }
@@ -326,9 +326,13 @@ export default function ScheduleGrid() {
 
       {/* Week navigation */}
       <div style={weekNav}>
-        <button style={navBtn} onClick={goToPrevWeek}>‹ Previous Week</button>
-        <span style={weekLabel}>{schedule.weekLabel}</span>
-        <button style={navBtn} onClick={goToNextWeek}>Next Week ›</button>
+        <button style={navBtn} onClick={goToPrevWeek}>‹ Sidste uge</button>
+        <span style={weekLabel}>
+          {new Date(schedule.weekStart + "T00:00:00").toLocaleDateString("da-DK", { day: "numeric", month: "long" })}
+          {" – "}
+          {new Date(dayNameToDate(schedule.weekStart, 4) + "T00:00:00").toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" })}
+        </span>
+        <button style={navBtn} onClick={goToNextWeek}>Næste uge ›</button>
       </div>
 
       {/* Collapse controls */}
@@ -668,7 +672,7 @@ function HouseRows({
           ))}
 
           {/* Extra Coverage row */}
-          <div style={{ ...rowLabel, color: "#7c3aed" }}>👤 Extra Coverage</div>
+          <div style={{ ...rowLabel, color: "#7c3aed" }}>👤 Ekstra dækning</div>
           {DAYS.map((day, i) => {
             const slots: ExtraCoverageSlot[] = house.extraCoverage?.[day] ?? [];
             const date = dayNameToDate(weekStart, i);
@@ -689,7 +693,7 @@ function HouseRows({
                   style={addCoverageBtn}
                   onClick={() => onOpenSubPicker(null, house.id, date)}
                 >
-                  + Add
+                  + Tilføj
                 </div>
               </div>
             );

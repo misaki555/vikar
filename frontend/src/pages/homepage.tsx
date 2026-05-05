@@ -56,18 +56,18 @@ export default function HomePage() {
         {/* HEADER */}
         <div style={header}>
           <div>
-            <h1 style={title}>Daycare Schedule Manager</h1>
+            <h1 style={title}>Børnehave skema planlægger</h1>
             <p style={subtitle}>
               Hej{displayName ? ` ${displayName}` : ""}, velkommen til dashboardet!
             </p>
           </div>
 
           <div style={headerActions}>
-            <Button variant="primary">✨ Auto-Fill Week</Button>
+            <Button variant="primary">✨ Auto udfyld uge</Button>
 
             <Button variant="secondary" onClick={() => navigate("/absent-list")}>
               <span style={{ position: "relative", display: "inline-block" }}>
-                Absences
+                Fravær
                 {pendingAbsenceCount > 0 && (
                   <span style={badge}>{pendingAbsenceCount}</span>
                 )}
@@ -75,7 +75,7 @@ export default function HomePage() {
             </Button>
 
             <Button onClick={() => (window.location.href = "/")} variant="secondary">
-              Logout
+              Log ud
             </Button>
           </div>
         </div>
@@ -88,7 +88,7 @@ export default function HomePage() {
           </Card>
 
           <Card style={statCard}>
-            <p style={statTitle}>Fuldtidsansatte</p>
+            <p style={statTitle}>Fastansatte</p>
             <p style={statNumber}>{staff}</p>
           </Card>
 
@@ -100,7 +100,7 @@ export default function HomePage() {
 
         {/* MANAGEMENT */}
         <Card>
-          <h2 style={sectionTitle}>Management</h2>
+          <h2 style={sectionTitle}></h2>
 
           <div style={tabsWrapper}>
             <div style={tabs}>
@@ -140,7 +140,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <Button variant="secondary">📅 Today</Button>
+            <Button variant="secondary">📅 I dag</Button>
           </div>
 
           {activeTab === "schedule" && <ScheduleGrid />}

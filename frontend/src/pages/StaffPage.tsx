@@ -20,11 +20,11 @@ interface MyShift {
 type TabType = "schedule" | "timesheets";
 
 const weekDays = [
-  { label: "Monday", offset: 0 },
-  { label: "Tuesday", offset: 1 },
-  { label: "Wednesday", offset: 2 },
-  { label: "Thursday", offset: 3 },
-  { label: "Friday", offset: 4 },
+  { label: "Mandag", offset: 0 },
+  { label: "Tirsdag", offset: 1 },
+  { label: "Onsdag", offset: 2 },
+  { label: "Torsdag", offset: 3 },
+  { label: "Fredag", offset: 4 },
 ];
 
 function addDays(dateString: string, days: number) {
@@ -172,9 +172,9 @@ export default function StaffPage() {
         <div style={header}>
           <div>
             <h1 style={title}>
-              Welcome{displayName ? `, ${displayName}` : ""}
+              Velkommen {displayName ? `, ${displayName}` : ""}
             </h1>
-            <p style={subtitle}>Your Daycare Schedule</p>
+            <p style={subtitle}>Din vagtplan</p>
           </div>
 
           <div style={headerActions}>
@@ -187,30 +187,30 @@ export default function StaffPage() {
             </Button>
 
             <Button variant="secondary" onClick={() => (window.location.href = "/")}>
-              Logout
+              Log ud
             </Button>
           </div>
         </div>
 
         <div style={grid}>
           <Card style={statCard}>
-            <p style={statTitle}>Upcoming Shifts</p>
+            <p style={statTitle}>Kommende vagter</p>
             <p style={statNumber}>{shifts.length}</p>
           </Card>
 
           <Card style={statCard}>
-            <p style={statTitle}>This Week</p>
+            <p style={statTitle}>Vagter i denne uge</p>
             <p style={statNumber}>{shifts.length}</p>
           </Card>
 
           <Card style={statCard}>
-            <p style={statTitle}>Completed</p>
+            <p style={statTitle}>Færdiggjort</p>
             <p style={statNumber}>0</p>
           </Card>
         </div>
 
         <Card>
-          <h2 style={sectionTitle}>My Schedule</h2>
+          <h2 style={sectionTitle}>Min vagtplan</h2>
 
           <div style={tabsWrapper}>
             <div style={tabs}>
@@ -230,7 +230,7 @@ export default function StaffPage() {
             </div>
 
             <Button variant="secondary" onClick={goCurrentWeek}>
-              📅 Today
+              📅 I dag
             </Button>
           </div>
 
@@ -238,7 +238,7 @@ export default function StaffPage() {
             <>
               <div style={weekNavBox}>
                 <Button variant="secondary" onClick={goPreviousWeek}>
-                  ‹ Previous Week
+                  ‹ Sidste uge
                 </Button>
 
                 <strong>
@@ -246,7 +246,7 @@ export default function StaffPage() {
                 </strong>
 
                 <Button variant="secondary" onClick={goNextWeek}>
-                  Next Week ›
+                  Næste uge ›
                 </Button>
               </div>
 

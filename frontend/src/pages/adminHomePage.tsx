@@ -32,6 +32,13 @@ interface HouseItem {
   workingHours?: WorkingHourItem[];
 }
 
+const roleLabels: Record<string, string> = {
+  "Admin": "Admin",
+  "Supervisor": "Tilsynsførende",
+  "Staff": "Fastansat",
+  "Substitute": "Vikar",
+};
+
 // Fields for the "create house" form
 interface CreateHouseForm {
   houseName: string;
@@ -322,7 +329,7 @@ export default function AdminHomePage() {
 
         {/* MANAGEMENT CARD — tabbed section for users and houses */}
         <Card>
-          <h2 style={sectionTitle}>Management</h2>
+          <h2 style={sectionTitle}>Oversigt</h2>
 
           {/* Tab switcher */}
           <div style={tabs}>
@@ -356,9 +363,9 @@ export default function AdminHomePage() {
                   <label style={label}>Rolle</label>
                   <select style={input} value={userForm.role} onChange={e => setUserForm({ ...userForm, role: Number(e.target.value) })}>
                     <option value={0}>Admin</option>
-                    <option value={1}>Supervisor</option>
-                    <option value={2}>Staff</option>
-                    <option value={3}>Substitute</option>
+                    <option value={1}>Tilsynsførende</option>
+                    <option value={2}>Fastansat</option>
+                    <option value={3}>Vikar</option>
                   </select>
                   {userForm.role !== 0 && (
                     <>
@@ -404,7 +411,7 @@ export default function AdminHomePage() {
                     <tr key={u.id} style={{ borderBottom: "1px solid #e5e7eb" }}>
                       <td style={td}>{u.firstName} {u.lastName}</td>
                       <td style={td}>{u.email}</td>
-                      <td style={td}>{u.role}</td>
+                      <td style={td}>{roleLabels[u.role] ?? u.role}</td>
                       <td style={td}>{u.houseName ?? "—"}</td>
                       <td style={td}>{u.role === "Admin" ? "—" : (u.contractHours ?? "—")}</td>
                       <td style={td}>{u.isActive ? "Ja" : "Nej"}</td>
