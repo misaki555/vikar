@@ -217,6 +217,12 @@ export default function AdminHomePage() {
   const handleUpdateHouse = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editHouse) return;
+    const timePattern = /^[0-2][0-9]:[0-5][0-9]$/;
+    const invalidTime = editHouseWorkingHours.find(wh => wh.isOpen && (!timePattern.test(wh.startWork) || !timePattern.test(wh.endWork)));
+    if (invalidTime) {
+      alert(`Ugyldigt klokkeslæt for ${invalidTime.weekDay} — brug formatet HH:MM`);
+      return;
+    }
     await fetch(`/api/houses/${editHouse.houseId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -501,14 +507,14 @@ export default function AdminHomePage() {
                             }} />
                           </td>
                           <td style={{ ...td, padding: "6px 8px" }}>
-                            <input type="text" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" style={{ ...input, padding: "4px 6px", width: "80px" }} value={wh.startWork} onChange={e => {
+                            <input type="text" placeholder="HH:MM" style={{ ...input, padding: "4px 6px", width: "80px" }} value={wh.startWork} onChange={e => {
                               const updated = [...houseWorkingHours];
                               updated[i] = { ...updated[i], startWork: e.target.value };
                               setHouseWorkingHours(updated);
                             }} />
                           </td>
                           <td style={{ ...td, padding: "6px 8px" }}>
-                            <input type="text" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" style={{ ...input, padding: "4px 6px", width: "80px" }} value={wh.endWork} onChange={e => {
+                            <input type="text" placeholder="HH:MM" style={{ ...input, padding: "4px 6px", width: "80px" }} value={wh.endWork} onChange={e => {
                               const updated = [...houseWorkingHours];
                               updated[i] = { ...updated[i], endWork: e.target.value };
                               setHouseWorkingHours(updated);
@@ -568,7 +574,7 @@ export default function AdminHomePage() {
                 <div style={modalOverlay}>
                   <div style={modalBox}>
                     <h3 style={{ marginBottom: "16px" }}>Rediger hus</h3>
-                    <form onSubmit={handleUpdateHouse} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                    <form onSubmit={handleUpdateHouse} noValidate style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                       <label style={label}>Husnavn</label>
                       <input style={input} value={editHouseForm.houseName}
                         onChange={e => setEditHouseForm({ ...editHouseForm, houseName: e.target.value })} required />
@@ -603,14 +609,14 @@ export default function AdminHomePage() {
                                 }} />
                               </td>
                               <td style={{ ...td, padding: "6px 8px" }}>
-                                <input type="text" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" style={{ ...input, padding: "4px 6px", width: "80px" }} value={wh.startWork} onChange={e => {
+                                <input type="text" placeholder="HH:MM" style={{ ...input, padding: "4px 6px", width: "80px" }} value={wh.startWork} onChange={e => {
                                   const updated = [...editHouseWorkingHours];
                                   updated[i] = { ...updated[i], startWork: e.target.value };
                                   setEditHouseWorkingHours(updated);
                                 }} />
                               </td>
                               <td style={{ ...td, padding: "6px 8px" }}>
-                                <input type="text" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" style={{ ...input, padding: "4px 6px", width: "80px" }} value={wh.endWork} onChange={e => {
+                                <input type="text" placeholder="HH:MM" style={{ ...input, padding: "4px 6px", width: "80px" }} value={wh.endWork} onChange={e => {
                                   const updated = [...editHouseWorkingHours];
                                   updated[i] = { ...updated[i], endWork: e.target.value };
                                   setEditHouseWorkingHours(updated);
