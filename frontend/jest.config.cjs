@@ -1,14 +1,25 @@
 module.exports = {
-    preset: "ts-jest",
-    testEnvironment: "jsdom",
-    testMatch: ["<rootDir>/src/**/*.test.ts?(x)"],
+  testEnvironment: "jsdom",
+  testEnvironmentOptions: {
+    url: "http://localhost/",
+  },
+  testMatch: ["<rootDir>/src/**/*.test.ts?(x)"],
 
-    setupFilesAfterEnv: ["<rootDir>/src/setupTests.ts"],
+  // Kører før tests/imports (TextEncoder osv.)
+  setupFiles: ["<rootDir>/jest.polyfills.cjs"],
 
-    globals: {
-        "ts-jest": {
-            tsconfig: "<rootDir>/tsconfig.jest.json",
-            diagnostics: false
-        }
-    }
+  // Kører efter test framework er loaded
+  setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
+
+  transform: {
+    "^.+\\.(ts|tsx)$": [
+      "ts-jest",
+      {
+        tsconfig: "<rootDir>/tsconfig.jest.json",
+        diagnostics: false,
+      },
+    ],
+  },
+
+  moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json"],
 };

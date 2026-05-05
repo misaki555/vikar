@@ -1,4 +1,5 @@
 import "@testing-library/jest-dom";
+import "jest-location-mock";
 
 import { TextEncoder, TextDecoder } from "util";
 
