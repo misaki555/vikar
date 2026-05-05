@@ -52,8 +52,8 @@ public class HouseController : ControllerBase
             {
                 HouseId = house.HouseId,
                 WeekDay = day,
-                StartWork = TimeOnly.ParseExact(wh.StartWork, "HH:mm"),
-                EndWork = TimeOnly.ParseExact(wh.EndWork, "HH:mm"),
+                StartWork = TimeOnly.ParseExact(wh.StartWork, "HH\\:mm"),
+                EndWork = TimeOnly.ParseExact(wh.EndWork, "HH\\:mm"),
                 IsOpen = wh.IsOpen
             });
         }
@@ -81,8 +81,8 @@ public class HouseController : ControllerBase
             var existing = house.WorkingHours.FirstOrDefault(x => x.WeekDay == day);
             if (existing != null)
             {
-                existing.StartWork = TimeOnly.ParseExact(wh.StartWork, "HH:mm");
-                existing.EndWork = TimeOnly.ParseExact(wh.EndWork, "HH:mm");
+                existing.StartWork = TimeOnly.ParseExact(wh.StartWork, "HH\\:mm");
+                existing.EndWork = TimeOnly.ParseExact(wh.EndWork, "HH\\:mm");
                 existing.IsOpen = wh.IsOpen;
             }
             else
@@ -91,8 +91,8 @@ public class HouseController : ControllerBase
                 {
                     HouseId = house.HouseId,
                     WeekDay = day,
-                    StartWork = TimeOnly.ParseExact(wh.StartWork, "HH:mm"),
-                    EndWork = TimeOnly.ParseExact(wh.EndWork, "HH:mm"),
+                    StartWork = TimeOnly.ParseExact(wh.StartWork, "HH\\:mm"),
+                    EndWork = TimeOnly.ParseExact(wh.EndWork, "HH\\:mm"),
                     IsOpen = wh.IsOpen
                 });
             }
@@ -124,8 +124,8 @@ public class HouseController : ControllerBase
         WorkingHours = h.WorkingHours.Select(wh => new OpenHoursDto
         {
             WeekDay = wh.WeekDay.ToString(),
-            StartWork = wh.StartWork.ToString("HH:mm"),
-            EndWork = wh.EndWork.ToString("HH:mm"),
+            StartWork = wh.StartWork.ToString("HH\\:mm"),
+            EndWork = wh.EndWork.ToString("HH\\:mm"),
             IsOpen = wh.IsOpen
         }).OrderBy(wh => wh.WeekDay).ToList()
     };

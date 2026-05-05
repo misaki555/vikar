@@ -86,8 +86,8 @@ public class ScheduleController : ControllerBase
                     return new ExtraCoverageSlotDto
                     {
                         ShiftId = s.ShiftId,
-                        Start = s.StartWork.ToString("HH:mm"),
-                        End = s.EndWork.ToString("HH:mm"),
+                        Start = s.StartWork.ToString("HH\\:mm"),
+                        End = s.EndWork.ToString("HH\\:mm"),
                         AssignedSub = assignment == null ? null : new AssignedSubDto
                         {
                             AssignmentId = assignment.AssignmentId,
@@ -235,7 +235,7 @@ public class ScheduleController : ControllerBase
 
         if (conflict) return Conflict("Substitute already has a shift on this date");
 
-        if (!TimeOnly.TryParseExact(dto.Start, "HH:mm", out var start) || !TimeOnly.TryParseExact(dto.End, "HH:mm", out var end))
+        if (!TimeOnly.TryParseExact(dto.Start, "HH\\:mm", out var start) || !TimeOnly.TryParseExact(dto.End, "HH\\:mm", out var end))
             return BadRequest("Start/End must be HH:mm");
 
         var owner = house.StaffMembers.FirstOrDefault() ?? substitute;
@@ -299,8 +299,8 @@ public class ScheduleController : ControllerBase
         return new ShiftSlotDto
         {
             ShiftId = shift.ShiftId,
-            Start = shift.StartWork.ToString("HH:mm"),
-            End = shift.EndWork.ToString("HH:mm"),
+            Start = shift.StartWork.ToString("HH\\:mm"),
+            End = shift.EndWork.ToString("HH\\:mm"),
             Status = shift.Status.ToString(),
             ShiftType = shift.ShiftType.ToString(),
             Note = shift.Note,
@@ -352,8 +352,8 @@ public async Task<ActionResult> GetMySchedule([FromQuery] string weekStart)
             {
                 s.ShiftId,
                 s.Date,
-                Start = s.StartWork.ToString("HH:mm"),
-                End = s.EndWork.ToString("HH:mm"),
+                Start = s.StartWork.ToString("HH\\:mm"),
+                End = s.EndWork.ToString("HH\\:mm"),
                 s.Status,
                 s.ShiftType,
                 s.HouseId,
