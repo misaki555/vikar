@@ -53,7 +53,7 @@ jobs:
           Jwt__Issuer: "VikarMatch"
           Jwt__Audience: "VikarMatch"
 
-  # ── Frontend unit tests (Jest) ────────────────────────────────────────────
+  # ── Frontend unit tests + end2end tests (Jest+e2e) ────────────────────────────────────────────
   frontend-tests:
     runs-on: ubuntu-latest
 
@@ -74,4 +74,16 @@ jobs:
       - name: Run Jest tests
         run: npm run test:jest -- --watchAll=false --verbose
         working-directory: frontend
+
+        
+    
+      - name: Install Playwright browsers (with deps)
+        run: npx playwright install --with-deps
+        working-directory: frontend
+
+      
+      - name: Run Playwright E2E tests
+        run: npm run test:e2e
+        working-directory: frontend
+
         
