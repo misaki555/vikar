@@ -28,7 +28,7 @@ function App() {
       <Route path="/set-password" element={<SetPasswordPage />} />
 
       <Route path="/home"              element={<PrivateRoute allowedRoles={["Supervisor"]}><HomePage /></PrivateRoute>} />
-      <Route path="/subtitute"         element={<PrivateRoute allowedRoles={["Substitute"]}><SubtitutePage /></PrivateRoute>} />
+      <Route path="/substitute"         element={<PrivateRoute allowedRoles={["Substitute"]}><SubtitutePage /></PrivateRoute>} />
       <Route path="/staff"             element={<PrivateRoute allowedRoles={["Staff"]}><StaffPage /></PrivateRoute>} />
       <Route path="/admin"             element={<PrivateRoute allowedRoles={["Admin"]}><AdminHomePage /></PrivateRoute>} />
       <Route path="/admin-home"        element={<PrivateRoute allowedRoles={["Admin"]}><AdminHomePage /></PrivateRoute>} />
