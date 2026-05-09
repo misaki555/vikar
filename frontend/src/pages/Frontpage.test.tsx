@@ -1,4 +1,3 @@
-import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import type { MockedFunction } from "jest-mock";
 import FrontPage from "./frontpage";
