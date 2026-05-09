@@ -49,7 +49,7 @@ export default function FrontPage() {
   return (
     <div style={page}>
       <Card style={{ backgroundColor: colors.cardBg }} >
-        <h1 style={title}>Velkommen til En Hjælpende Hånd</h1>
+        <h1 style={title}>Velkommen til VikarMatch</h1>
         <p style={subtitle}>
           Platformen hvor virksomheder og vikarer mødes hurtigt og nemt.
         </p>
