@@ -132,23 +132,31 @@ public async Task<ActionResult> Register(RegisterDto dto)
     });
     await _context.SaveChangesAsync();
 
-    var inviteLink = $"http://localhost:5173/set-password?token={inviteToken}";
+    var baseUrl = _configuration["FrontendBaseUrl"] ?? "http://localhost:5173";
+    var inviteLink = $"{baseUrl}/set-password?token={inviteToken}";
 
     _logger.LogInformation(">>> INVITE LINK for {Email}: {Link}", dto.Email, inviteLink);
 
     var isDevelopment = _configuration["ASPNETCORE_ENVIRONMENT"] == "Development";
     if (!isDevelopment)
     {
-        await _emailService.SendEmailAsync(
-            dto.Email,
-            "Invitation til Vikar System",
-            $@"
-            <p>Hej</p>
-            <p>Du er blevet inviteret til Vikar System som <strong>{dto.Role}</strong>.</p>
-            <p>Klik på linket her for at oprette dit password:</p>
-            <p><a href='{inviteLink}'>Opret password</a></p>
-            <p>Linket udløber om 48 timer.</p>"
-        );
+        try
+        {
+            await _emailService.SendEmailAsync(
+                dto.Email,
+                "Invitation til Vikar System",
+                $@"
+                <p>Hej</p>
+                <p>Du er blevet inviteret til Vikar System som <strong>{dto.Role}</strong>.</p>
+                <p>Klik på linket her for at oprette dit password:</p>
+                <p><a href='{inviteLink}'>Opret password</a></p>
+                <p>Linket udløber om 48 timer.</p>"
+            );
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning("Email sending failed: {Message}", ex.Message);
+        }
     }
  
 
