@@ -34,7 +34,7 @@ describe("FrontPage", () => {
 
   it("renders title, inputs and login button", () => {
     render(<FrontPage />);
-    expect(screen.getByText(/Velkommen til En Hjælpende Hånd/i)).toBeInTheDocument();
+    expect(screen.getByText(/Velkommen til VikarMatch/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Email")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Adgangskode")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Log ind/i })).toBeInTheDocument();
