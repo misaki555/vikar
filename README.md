@@ -263,6 +263,20 @@ docker-compose up -d
 
 ---
 
+## Default Credentials
+
+A default admin user is seeded on first startup:
+
+| Field | Value |
+|---|---|
+| Email | `admin@vikar.dk` |
+| Password | `Admin123!` |
+| Role | Admin |
+
+> **Important:** Change this password immediately after the first login in production.
+
+---
+
 ## API Overview
 
 All endpoints are prefixed with `/api` by Nginx. Backend routes omit this prefix.
