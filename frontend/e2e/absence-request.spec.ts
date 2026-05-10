@@ -58,7 +58,7 @@ test("Substitute kan sende fraværsanmodning (viser succesbesked)", async ({ pag
   });
 
   await goLogin(page, "sub@vikar.dk");
-  await page.waitForURL("**/subtitute");
+  await page.waitForURL("**/substitute");
 
   await page.goto("/absence-request");
   await expect(page).toHaveURL(/\/absence-request$/);

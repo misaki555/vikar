@@ -26,7 +26,7 @@ test("Staff kan logge ind og bliver redirected til /staff", async ({ page }) => 
   await expect(page).toHaveURL(/\/staff$/);
 });
 
-test("Substitute kan logge ind og bliver redirected til /subtitute", async ({ page }) => {
+test("Substitute kan logge ind og bliver redirected til /substitute", async ({ page }) => {
   await mockLogin(page, "Substitute", "sub@vikar.dk");
 
   await page.goto("/");
@@ -34,6 +34,6 @@ test("Substitute kan logge ind og bliver redirected til /subtitute", async ({ pa
   await page.getByPlaceholder("Adgangskode").fill("secret");
   await page.getByRole("button", { name: "Log ind" }).click();
 
-  await page.waitForURL("**/subtitute");
-  await expect(page).toHaveURL(/\/subtitute$/);
+  await page.waitForURL("**/substitute");
+  await expect(page).toHaveURL(/\/substitute$/);
 });

@@ -66,8 +66,8 @@ test("Substitute kan se eget skema (Velkommen/Din vagtplan/My Schedule)", async 
   await commonMocks(page, "Sub Test");
 
   await goLogin(page, "sub@vikar.dk");
-  await page.waitForURL("**/subtitute");
-  await expect(page).toHaveURL(/\/subtitute$/);
+  await page.waitForURL("**/substitute");
+  await expect(page).toHaveURL(/\/substitute$/);
 
   await expect(page.getByText(/Velkommen/i)).toBeVisible();
   await expect(page.getByText(/Din vagtplan/i)).toBeVisible();
